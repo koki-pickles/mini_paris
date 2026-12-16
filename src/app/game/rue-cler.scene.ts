@@ -81,10 +81,12 @@ export class RueClerScene extends Phaser.Scene {
     this.graphics.fillStyle(c('sky')).fillRect(0, 0, this.map.width, this.map.height);
   }
 
-  /** Silhouette at the top of Rue du Champ-de-Mars, which leads towards the tower. */
+  /** Silhouette behind the west-side facades, at the end of Rue du Champ-de-Mars. */
   private drawEiffelTower(): void {
     const g = this.graphics;
-    const cx = 770;
+    const street = this.map.streets.find((s) => s.name === 'Rue du Champ-de-Mars');
+    if (!street) return;
+    const cx = street.x + street.width / 2;
     const base = 150;
     const top = 8;
     g.fillStyle(c('eiffel'));
@@ -109,7 +111,7 @@ export class RueClerScene extends Phaser.Scene {
 
   private drawStreet(s: MapZone): void {
     const g = this.graphics;
-    if (s.name === 'Quai') {
+    if (s.name.startsWith('Quai')) {
       g.fillStyle(c('quay')).fillRect(s.x, s.y, s.width, s.height);
       return;
     }
@@ -136,12 +138,13 @@ export class RueClerScene extends Phaser.Scene {
     const seine = this.map.collisions.find((z) => z.kind === 'seine');
     if (!seine) return;
     g.fillStyle(c('seine')).fillRect(seine.x, seine.y, seine.width, seine.height);
+    // Waves run along the river, which flows top to bottom here.
     g.fillStyle(c('seineWave'));
-    for (let row = 0; row < 4; row++) {
-      const y = seine.y + 18 + row * 22;
-      for (let x = seine.x + (row % 2) * 40; x < seine.x + seine.width; x += 80) g.fillRect(x, y, 36, 3);
+    for (let col = 0; col * 22 + 14 < seine.width; col++) {
+      const x = seine.x + 14 + col * 22;
+      for (let y = seine.y + (col % 2) * 40; y < seine.y + seine.height; y += 80) g.fillRect(x, y, 3, 36);
     }
-    this.label('LA SEINE', seine.x + seine.width / 2, seine.y + seine.height / 2, 22, 'seineWave');
+    this.label('LA SEINE', seine.x + seine.width / 2, seine.y + seine.height / 2, 22, 'seineWave', -90);
   }
 
   /** Plane trees along Avenue de La Motte-Picquet. */
@@ -256,6 +259,6 @@ export class RueClerScene extends Phaser.Scene {
 
   private drawTitle(): void {
     this.label('RUE CLER · PARIS VIIe', 230, 40, 26, 'roof');
-    this.label('© OpenStreetMap contributors', this.map.width - 110, this.map.height - 10, 10, 'seineWave');
+    this.label('© OpenStreetMap contributors', 220, this.map.height - 22, 10, 'windowFrame');
   }
 }

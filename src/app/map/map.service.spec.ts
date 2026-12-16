@@ -111,13 +111,21 @@ describe('MapService', () => {
       expect(kinds).toEqual(new Set(['building', 'wall', 'seine']));
     });
 
-    it('should have a bakery and a restaurant on the same side of the street', () => {
+    it('should have a bakery and a single restaurant, on the facade side', () => {
       const shops = map().shopfronts;
-      const restaurant = shops.find((s) => s.properties['kind'] === 'restaurant')!;
-      const bakery = shops.find((s) => s.properties['kind'] === 'bakery')!;
-      expect(restaurant).toBeDefined();
-      expect(bakery).toBeDefined();
-      expect(restaurant.properties['side']).toBe(bakery.properties['side']);
+      const restaurants = shops.filter((s) => s.properties['kind'] === 'restaurant');
+      expect(shops.some((s) => s.properties['kind'] === 'bakery')).toBe(true);
+      expect(restaurants.length).toBe(1);
+      expect(restaurants[0].properties['side']).toBe('top');
+    });
+
+    it('should put the Seine north of Rue Cler, past Rue de Grenelle', () => {
+      const m = map();
+      const seine = m.collisions.find((z) => z.kind === 'seine')!;
+      const grenelle = m.streets.find((s) => s.name === 'Rue de Grenelle')!;
+      const motte = m.streets.find((s) => s.name === 'Avenue de La Motte-Picquet')!;
+      expect(motte.x).toBeLessThan(grenelle.x);
+      expect(seine.x).toBeGreaterThanOrEqual(grenelle.x + grenelle.width);
     });
 
     it('should put the restaurant door in front of the restaurant, on the walkable sidewalk', () => {
