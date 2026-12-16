@@ -1,12 +1,10 @@
-import { Component, signal } from '@angular/core';
-import { GameComponent } from './game/game.component';
+import { Component } from '@angular/core';
+import { RouterOutlet } from '@angular/router';
 
 @Component({
   selector: 'app-root',
-  imports: [GameComponent],
+  imports: [RouterOutlet],
   templateUrl: './app.html',
   styleUrl: './app.css',
 })
-export class App {
-  protected readonly title = signal('Mini Paris');
-}
+export class App {}

@@ -1,0 +1,22 @@
+<main class="home">
+  <h1>Mini Paris</h1>
+
+  <form [formGroup]="form" (ngSubmit)="play()">
+    <label for="pseudo">Ton pseudo</label>
+    <input
+      id="pseudo"
+      type="text"
+      autocomplete="nickname"
+      formControlName="pseudo"
+      [attr.aria-invalid]="pseudo.invalid && (pseudo.dirty || pseudo.touched)"
+      aria-describedby="pseudo-hint pseudo-error"
+    />
+    <p id="pseudo-hint" class="hint">3 à 15 caractères : lettres, chiffres ou tiret.</p>
+
+    @if (pseudo.invalid && (pseudo.dirty || pseudo.touched)) {
+      <p id="pseudo-error" class="error" role="alert">{{ errorMessage() }}</p>
+    }
+
+    <button type="submit" [disabled]="pseudo.invalid">Jouer</button>
+  </form>
+</main>
