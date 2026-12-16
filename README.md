@@ -109,7 +109,7 @@ Colonnes du tableau : Backlog, To do, In progress, In review, Done.
 - **Personnages** : pixel art doux, couleurs pastel avec un contour foncé, environ 1,5 fois plus grands que la taille de base. Les sprites restent nets quand ils sont agrandis.
 - **Repères** : le pseudo de chaque joueur est affiché dans une étiquette bleu marine, et un cœur rouge apparaît à côté du match.
 - **Interface** : même style plat que le décor, avec des aplats crème et bleu marine, des accents rouges et des capitales espacées comme sur les enseignes.
-- **Palette commune** : lin `#F5EFE6`, pierre `#D8CFC4`, zinc `#8C9DA8`, rose `#C97B84`. Elle est définie une seule fois dans `src/app/theme/palette.ts` (nuances claires et foncées calculées à partir de ces 4 couleurs) et utilisée partout : en CSS via les variables `--color-*`, et dans Phaser. Pour changer de palette, il suffit de modifier ce fichier.
+- **Palette commune** : crème `#F3E9D2`, bleu marine `#1F3A5F`, rouge `#C8423B`, bleu-vert `#3E8E8A`, jaune `#E9B949`, vert `#5B8C4A`. Elle est définie une seule fois dans `src/app/theme/palette.ts` (nuances claires et foncées calculées à partir de ces couleurs) et utilisée partout : en CSS via les variables `--color-*`, et dans Phaser. Pour changer de palette, il suffit de modifier ce fichier.
 
 ## Licences des graphismes
 

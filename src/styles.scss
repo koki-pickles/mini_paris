@@ -2,7 +2,7 @@
 //
 // Colours are CSS variables generated at startup from src/app/theme/palette.ts
 // (applyPaletteCssVariables), so the palette is defined in exactly one place.
-// Available: --color-linen, --color-stone, --color-zinc, --color-rose and the theme
+// Available: one --color-<name> per base palette colour, plus the theme
 // tokens (--color-background, --color-text, --color-text-muted, --color-accent,
 // --color-accent-text, --color-error, ...).
 

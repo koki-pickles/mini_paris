@@ -18,9 +18,9 @@ button {
 input {
   padding: 0.5rem;
   font-size: 1rem;
-  background: var(--color-linen);
+  background: var(--color-background);
   color: var(--color-text);
-  border: 2px solid var(--color-zinc);
+  border: 2px solid var(--color-border);
 }
 
 input[aria-invalid='true'] {
@@ -50,6 +50,6 @@ button {
 
 button:disabled {
   cursor: not-allowed;
-  background: var(--color-stone);
+  background: var(--color-surface);
   color: var(--color-text-muted);
 }

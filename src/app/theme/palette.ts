@@ -1,12 +1,14 @@
 /**
  * Single source of truth for every colour in the app (Angular styles and Phaser).
- * Swap these four values to restyle the whole game. Shades are derived from them.
+ * Swap these values to restyle the whole game. Shades are derived from them.
  */
 export const palette = {
-  linen: '#F5EFE6',
-  stone: '#D8CFC4',
-  zinc: '#8C9DA8',
-  rose: '#C97B84',
+  creme: '#F3E9D2',
+  bleuMarine: '#1F3A5F',
+  rouge: '#C8423B',
+  bleuVert: '#3E8E8A',
+  jaune: '#E9B949',
+  vert: '#5B8C4A',
 } as const;
 
 export type PaletteColor = keyof typeof palette;
@@ -37,42 +39,43 @@ export function toPhaserColor(hex: string): number {
 
 /** Semantic colours used by the UI and the map, all derived from the palette. */
 export const theme = {
-  background: palette.linen,
-  surface: palette.stone,
-  text: darken(palette.zinc, 0.65),
-  textMuted: darken(palette.zinc, 0.35),
-  accent: palette.rose,
-  accentText: palette.linen,
-  error: darken(palette.rose, 0.3),
+  background: palette.creme,
+  surface: darken(palette.creme, 0.1),
+  border: palette.bleuMarine,
+  text: palette.bleuMarine,
+  textMuted: lighten(palette.bleuMarine, 0.35),
+  accent: palette.rouge,
+  accentText: palette.creme,
+  error: darken(palette.rouge, 0.15),
 
-  sky: palette.linen,
-  eiffel: lighten(palette.zinc, 0.25),
-  roof: darken(palette.zinc, 0.45),
-  roofEdge: darken(palette.zinc, 0.6),
-  facade: palette.stone,
-  facadeAlt: lighten(palette.stone, 0.35),
-  window: darken(palette.zinc, 0.2),
-  windowFrame: palette.linen,
-  balcony: darken(palette.zinc, 0.55),
-  shopfront: darken(palette.zinc, 0.5),
-  shopSign: palette.linen,
-  awning: palette.rose,
-  awningStripe: palette.linen,
-  doorway: darken(palette.rose, 0.45),
-  sidewalk: lighten(palette.stone, 0.2),
-  street: palette.stone,
-  cobble: darken(palette.stone, 0.08),
-  crossStreet: darken(palette.stone, 0.12),
-  streetLabel: darken(palette.zinc, 0.5),
-  quay: darken(palette.stone, 0.2),
-  seine: palette.zinc,
-  seineWave: lighten(palette.zinc, 0.45),
-  tree: darken(palette.zinc, 0.25),
+  sky: palette.creme,
+  eiffel: lighten(palette.bleuMarine, 0.3),
+  roof: palette.bleuMarine,
+  roofEdge: darken(palette.bleuMarine, 0.3),
+  facade: darken(palette.creme, 0.06),
+  facadeAlt: palette.creme,
+  window: darken(palette.bleuVert, 0.3),
+  windowFrame: palette.creme,
+  balcony: palette.bleuMarine,
+  shopfront: darken(palette.bleuMarine, 0.1),
+  shopSign: palette.jaune,
+  awning: palette.rouge,
+  awningStripe: palette.creme,
+  doorway: darken(palette.rouge, 0.4),
+  sidewalk: darken(palette.creme, 0.08),
+  street: darken(palette.creme, 0.16),
+  cobble: darken(palette.creme, 0.24),
+  crossStreet: darken(palette.creme, 0.2),
+  streetLabel: palette.bleuMarine,
+  quay: darken(palette.jaune, 0.25),
+  seine: palette.bleuVert,
+  seineWave: lighten(palette.bleuVert, 0.5),
+  tree: palette.vert,
 } as const;
 
 export type ThemeColor = keyof typeof theme;
 
-/** CSS custom property names, e.g. --color-linen, --color-text. */
+/** CSS custom property names, e.g. bleuMarine -> --color-bleu-marine. */
 export function cssVariableName(name: string): string {
   return '--color-' + name.replace(/[A-Z]/g, (c) => '-' + c.toLowerCase());
 }
