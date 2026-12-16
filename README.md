@@ -19,7 +19,7 @@ Projet Angular + TypeScript réalisé en équipe, en Scrum, sur 3 sprints de 2 s
 
 ### Installation
 
-Prérequis : [Node.js](https://nodejs.org) 22 ou plus récent, et Git.
+Prérequis : [Node.js](https://nodejs.org) 22.22.3+ ou 24.15+ (exigé par Angular 22), et Git. Avec nvm : `nvm use` (version fixée dans `.nvmrc`).
 
 ```bash
 git clone https://github.com/koki-pickles/mini_paris.git
@@ -49,6 +49,7 @@ Le fichier `.env` n'est jamais envoyé sur GitHub.
 ### Lancer les tests
 
 ```bash
+npx playwright install chromium   # une seule fois : navigateur pour les tests (Phaser a besoin d'un vrai canvas)
 npm test           # tests unitaires en continu
 npm run test:ci    # tests unitaires, une seule exécution
 ```
@@ -97,7 +98,7 @@ Colonnes du tableau : Backlog, To do, In progress, In review, Done.
 ## Technologies
 
 - **Angular 22** et **TypeScript** : application, écrans et services
-- **Phaser 3** : moteur 2D du jeu (carte, déplacements, animations), dans un composant Angular
+- **Phaser 4** : moteur 2D du jeu (carte, déplacements, animations), dans un composant Angular
 - **Tiled** : zones de collision, portes et points de départ de la carte
 - **Supabase Realtime** : positions des joueurs en temps réel
 - **Vitest** : tests unitaires
