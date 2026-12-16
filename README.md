@@ -122,17 +122,30 @@ Toute image ajoutée qui vient d'ailleurs doit être libre de droits et inscrite
 
 ## Organisation Git : branches et Pull Requests
 
-- `main` est protégée : on n'y pousse jamais directement.
-- Une branche par user story : `feature/us01`, `feature/us02`, etc.
-- Chaque branche est fusionnée dans `main` par une **Pull Request** qui cite son ticket (par exemple `Closes #3`) et qui est relue et approuvée par une autre membre.
-- Les tests doivent passer avant la fusion.
+- `main` : version stable, mise à jour **uniquement à la fin de chaque sprint**. Protégée.
+- `develop` : branche d'intégration du sprint en cours (branche par défaut du dépôt). Protégée.
+- Une branche par user story, créée depuis `develop` : `feature/us01`, `feature/us02`, etc.
+- On ne pousse jamais directement sur `main` ni sur `develop` : tout passe par une **Pull Request** relue et approuvée par une autre membre.
+- Chaque Pull Request de user story vise `develop` et cite son ticket (par exemple `Closes #3`).
+- Les tests doivent passer avant la fusion (`npm run test:ci`).
 
 ```bash
-git checkout main && git pull
+git checkout develop && git pull
 git checkout -b feature/us13
 # ... travail, commits ...
 git push -u origin feature/us13
-# puis ouvrir la Pull Request sur GitHub
+# puis ouvrir la Pull Request feature/us13 → develop sur GitHub
+```
+
+### Fin de sprint
+
+1. Vérifier que `develop` est stable (tests au vert, démo OK).
+2. Ouvrir une Pull Request `develop` → `main`, relue et approuvée.
+3. Après la fusion, taguer la version :
+
+```bash
+git checkout main && git pull
+git tag sprint-1 && git push origin sprint-1
 ```
 
 ### Rétrospectives de sprint
