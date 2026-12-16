@@ -1,0 +1,1052 @@
+{
+  "type": "map",
+  "version": "1.10",
+  "tiledversion": "1.10.2",
+  "orientation": "orthogonal",
+  "renderorder": "right-down",
+  "infinite": false,
+  "width": 80,
+  "height": 45,
+  "tilewidth": 20,
+  "tileheight": 20,
+  "properties": [
+    {
+      "name": "name",
+      "type": "string",
+      "value": "Rue Cler, Paris 7e"
+    },
+    {
+      "name": "source",
+      "type": "string",
+      "value": "Tracé simplifié d'après OpenStreetMap — © OpenStreetMap contributors (ODbL)"
+    }
+  ],
+  "layers": [
+    {
+      "id": 1,
+      "name": "rues",
+      "type": "objectgroup",
+      "draworder": "topdown",
+      "opacity": 1,
+      "visible": true,
+      "x": 0,
+      "y": 0,
+      "objects": [
+        {
+          "id": 1,
+          "name": "Rue Cler",
+          "type": "street",
+          "x": 0,
+          "y": 400,
+          "width": 1600,
+          "height": 200,
+          "rotation": 0,
+          "visible": true
+        },
+        {
+          "id": 2,
+          "name": "Rue de Grenelle",
+          "type": "street",
+          "x": 10,
+          "y": 150,
+          "width": 120,
+          "height": 650,
+          "rotation": 0,
+          "visible": true
+        },
+        {
+          "id": 3,
+          "name": "Rue du Champ-de-Mars",
+          "type": "street",
+          "x": 740,
+          "y": 150,
+          "width": 60,
+          "height": 650,
+          "rotation": 0,
+          "visible": true
+        },
+        {
+          "id": 4,
+          "name": "Rue Bosquet",
+          "type": "street",
+          "x": 1005,
+          "y": 600,
+          "width": 50,
+          "height": 200,
+          "rotation": 0,
+          "visible": true
+        },
+        {
+          "id": 5,
+          "name": "Passage de la Vierge",
+          "type": "street",
+          "x": 1165,
+          "y": 600,
+          "width": 28,
+          "height": 200,
+          "rotation": 0,
+          "visible": true
+        },
+        {
+          "id": 6,
+          "name": "Avenue de La Motte-Picquet",
+          "type": "street",
+          "x": 1470,
+          "y": 150,
+          "width": 120,
+          "height": 650,
+          "rotation": 0,
+          "visible": true
+        },
+        {
+          "id": 7,
+          "name": "Quai",
+          "type": "street",
+          "x": 0,
+          "y": 760,
+          "width": 1600,
+          "height": 40,
+          "rotation": 0,
+          "visible": true
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "name": "collisions",
+      "type": "objectgroup",
+      "draworder": "topdown",
+      "opacity": 1,
+      "visible": true,
+      "x": 0,
+      "y": 0,
+      "objects": [
+        {
+          "id": 8,
+          "name": "facades-est-1",
+          "type": "building",
+          "x": 130,
+          "y": 110,
+          "width": 610,
+          "height": 290,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "side",
+              "type": "string",
+              "value": "top"
+            }
+          ]
+        },
+        {
+          "id": 9,
+          "name": "facades-est-2",
+          "type": "building",
+          "x": 800,
+          "y": 110,
+          "width": 670,
+          "height": 290,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "side",
+              "type": "string",
+              "value": "top"
+            }
+          ]
+        },
+        {
+          "id": 10,
+          "name": "facades-ouest-1",
+          "type": "building",
+          "x": 130,
+          "y": 600,
+          "width": 610,
+          "height": 160,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "side",
+              "type": "string",
+              "value": "bottom"
+            }
+          ]
+        },
+        {
+          "id": 11,
+          "name": "facades-ouest-2",
+          "type": "building",
+          "x": 800,
+          "y": 600,
+          "width": 205,
+          "height": 160,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "side",
+              "type": "string",
+              "value": "bottom"
+            }
+          ]
+        },
+        {
+          "id": 12,
+          "name": "facades-ouest-3",
+          "type": "building",
+          "x": 1055,
+          "y": 600,
+          "width": 110,
+          "height": 160,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "side",
+              "type": "string",
+              "value": "bottom"
+            }
+          ]
+        },
+        {
+          "id": 13,
+          "name": "facades-ouest-4",
+          "type": "building",
+          "x": 1193,
+          "y": 600,
+          "width": 277,
+          "height": 160,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "side",
+              "type": "string",
+              "value": "bottom"
+            }
+          ]
+        },
+        {
+          "id": 14,
+          "name": "mur-nord",
+          "type": "wall",
+          "x": 0,
+          "y": 0,
+          "width": 1600,
+          "height": 150,
+          "rotation": 0,
+          "visible": true
+        },
+        {
+          "id": 15,
+          "name": "mur-ouest",
+          "type": "wall",
+          "x": 0,
+          "y": 0,
+          "width": 10,
+          "height": 900,
+          "rotation": 0,
+          "visible": true
+        },
+        {
+          "id": 16,
+          "name": "mur-est",
+          "type": "wall",
+          "x": 1590,
+          "y": 0,
+          "width": 10,
+          "height": 900,
+          "rotation": 0,
+          "visible": true
+        },
+        {
+          "id": 17,
+          "name": "seine",
+          "type": "seine",
+          "x": 0,
+          "y": 800,
+          "width": 1600,
+          "height": 100,
+          "rotation": 0,
+          "visible": true
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "name": "portes",
+      "type": "objectgroup",
+      "draworder": "topdown",
+      "opacity": 1,
+      "visible": true,
+      "x": 0,
+      "y": 0,
+      "objects": [
+        {
+          "id": 18,
+          "name": "porte-restaurant",
+          "type": "door",
+          "x": 255,
+          "y": 392,
+          "width": 40,
+          "height": 38,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "label",
+              "type": "string",
+              "value": "Porte du restaurant"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "name": "commerces",
+      "type": "objectgroup",
+      "draworder": "topdown",
+      "opacity": 1,
+      "visible": true,
+      "x": 0,
+      "y": 0,
+      "objects": [
+        {
+          "id": 19,
+          "name": "Épicerie",
+          "type": "shopfront",
+          "x": 135,
+          "y": 330,
+          "width": 75,
+          "height": 70,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "side",
+              "type": "string",
+              "value": "top"
+            },
+            {
+              "name": "kind",
+              "type": "string",
+              "value": "grocery"
+            },
+            {
+              "name": "label",
+              "type": "string",
+              "value": "Épicerie"
+            }
+          ]
+        },
+        {
+          "id": 20,
+          "name": "Restaurant",
+          "type": "shopfront",
+          "x": 215,
+          "y": 330,
+          "width": 120,
+          "height": 70,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "side",
+              "type": "string",
+              "value": "top"
+            },
+            {
+              "name": "kind",
+              "type": "string",
+              "value": "restaurant"
+            },
+            {
+              "name": "label",
+              "type": "string",
+              "value": "Restaurant"
+            }
+          ]
+        },
+        {
+          "id": 21,
+          "name": "Fromagerie",
+          "type": "shopfront",
+          "x": 345,
+          "y": 330,
+          "width": 90,
+          "height": 70,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "side",
+              "type": "string",
+              "value": "top"
+            },
+            {
+              "name": "kind",
+              "type": "string",
+              "value": "cheese"
+            },
+            {
+              "name": "label",
+              "type": "string",
+              "value": "Fromagerie"
+            }
+          ]
+        },
+        {
+          "id": 22,
+          "name": "Confiserie",
+          "type": "shopfront",
+          "x": 445,
+          "y": 330,
+          "width": 90,
+          "height": 70,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "side",
+              "type": "string",
+              "value": "top"
+            },
+            {
+              "name": "kind",
+              "type": "string",
+              "value": "sweets"
+            },
+            {
+              "name": "label",
+              "type": "string",
+              "value": "Confiserie"
+            }
+          ]
+        },
+        {
+          "id": 23,
+          "name": "Caviste",
+          "type": "shopfront",
+          "x": 545,
+          "y": 330,
+          "width": 85,
+          "height": 70,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "side",
+              "type": "string",
+              "value": "top"
+            },
+            {
+              "name": "kind",
+              "type": "string",
+              "value": "wine"
+            },
+            {
+              "name": "label",
+              "type": "string",
+              "value": "Caviste"
+            }
+          ]
+        },
+        {
+          "id": 24,
+          "name": "Marché",
+          "type": "shopfront",
+          "x": 640,
+          "y": 330,
+          "width": 90,
+          "height": 70,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "side",
+              "type": "string",
+              "value": "top"
+            },
+            {
+              "name": "kind",
+              "type": "string",
+              "value": "market"
+            },
+            {
+              "name": "label",
+              "type": "string",
+              "value": "Marché"
+            }
+          ]
+        },
+        {
+          "id": 25,
+          "name": "Boulangerie",
+          "type": "shopfront",
+          "x": 810,
+          "y": 330,
+          "width": 100,
+          "height": 70,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "side",
+              "type": "string",
+              "value": "top"
+            },
+            {
+              "name": "kind",
+              "type": "string",
+              "value": "bakery"
+            },
+            {
+              "name": "label",
+              "type": "string",
+              "value": "Boulangerie"
+            }
+          ]
+        },
+        {
+          "id": 26,
+          "name": "Café",
+          "type": "shopfront",
+          "x": 920,
+          "y": 330,
+          "width": 80,
+          "height": 70,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "side",
+              "type": "string",
+              "value": "top"
+            },
+            {
+              "name": "kind",
+              "type": "string",
+              "value": "cafe"
+            },
+            {
+              "name": "label",
+              "type": "string",
+              "value": "Café"
+            }
+          ]
+        },
+        {
+          "id": 27,
+          "name": "Opticien",
+          "type": "shopfront",
+          "x": 1010,
+          "y": 330,
+          "width": 80,
+          "height": 70,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "side",
+              "type": "string",
+              "value": "top"
+            },
+            {
+              "name": "kind",
+              "type": "string",
+              "value": "optician"
+            },
+            {
+              "name": "label",
+              "type": "string",
+              "value": "Opticien"
+            }
+          ]
+        },
+        {
+          "id": 28,
+          "name": "Chocolatier",
+          "type": "shopfront",
+          "x": 1100,
+          "y": 330,
+          "width": 90,
+          "height": 70,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "side",
+              "type": "string",
+              "value": "top"
+            },
+            {
+              "name": "kind",
+              "type": "string",
+              "value": "chocolate"
+            },
+            {
+              "name": "label",
+              "type": "string",
+              "value": "Chocolatier"
+            }
+          ]
+        },
+        {
+          "id": 29,
+          "name": "Mode",
+          "type": "shopfront",
+          "x": 1200,
+          "y": 330,
+          "width": 70,
+          "height": 70,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "side",
+              "type": "string",
+              "value": "top"
+            },
+            {
+              "name": "kind",
+              "type": "string",
+              "value": "fashion"
+            },
+            {
+              "name": "label",
+              "type": "string",
+              "value": "Mode"
+            }
+          ]
+        },
+        {
+          "id": 30,
+          "name": "Café",
+          "type": "shopfront",
+          "x": 1280,
+          "y": 330,
+          "width": 80,
+          "height": 70,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "side",
+              "type": "string",
+              "value": "top"
+            },
+            {
+              "name": "kind",
+              "type": "string",
+              "value": "cafe"
+            },
+            {
+              "name": "label",
+              "type": "string",
+              "value": "Café"
+            }
+          ]
+        },
+        {
+          "id": 31,
+          "name": "Traiteur",
+          "type": "shopfront",
+          "x": 1370,
+          "y": 330,
+          "width": 90,
+          "height": 70,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "side",
+              "type": "string",
+              "value": "top"
+            },
+            {
+              "name": "kind",
+              "type": "string",
+              "value": "deli"
+            },
+            {
+              "name": "label",
+              "type": "string",
+              "value": "Traiteur"
+            }
+          ]
+        },
+        {
+          "id": 32,
+          "name": "Primeur",
+          "type": "shopfront",
+          "x": 140,
+          "y": 600,
+          "width": 80,
+          "height": 40,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "side",
+              "type": "string",
+              "value": "bottom"
+            },
+            {
+              "name": "kind",
+              "type": "string",
+              "value": "greengrocer"
+            },
+            {
+              "name": "label",
+              "type": "string",
+              "value": "Primeur"
+            }
+          ]
+        },
+        {
+          "id": 33,
+          "name": "Poissonnerie",
+          "type": "shopfront",
+          "x": 230,
+          "y": 600,
+          "width": 100,
+          "height": 40,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "side",
+              "type": "string",
+              "value": "bottom"
+            },
+            {
+              "name": "kind",
+              "type": "string",
+              "value": "fish"
+            },
+            {
+              "name": "label",
+              "type": "string",
+              "value": "Poissonnerie"
+            }
+          ]
+        },
+        {
+          "id": 34,
+          "name": "Épicerie",
+          "type": "shopfront",
+          "x": 340,
+          "y": 600,
+          "width": 70,
+          "height": 40,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "side",
+              "type": "string",
+              "value": "bottom"
+            },
+            {
+              "name": "kind",
+              "type": "string",
+              "value": "grocery"
+            },
+            {
+              "name": "label",
+              "type": "string",
+              "value": "Épicerie"
+            }
+          ]
+        },
+        {
+          "id": 35,
+          "name": "Fleuriste",
+          "type": "shopfront",
+          "x": 420,
+          "y": 600,
+          "width": 80,
+          "height": 40,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "side",
+              "type": "string",
+              "value": "bottom"
+            },
+            {
+              "name": "kind",
+              "type": "string",
+              "value": "florist"
+            },
+            {
+              "name": "label",
+              "type": "string",
+              "value": "Fleuriste"
+            }
+          ]
+        },
+        {
+          "id": 36,
+          "name": "Bar",
+          "type": "shopfront",
+          "x": 510,
+          "y": 600,
+          "width": 60,
+          "height": 40,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "side",
+              "type": "string",
+              "value": "bottom"
+            },
+            {
+              "name": "kind",
+              "type": "string",
+              "value": "bar"
+            },
+            {
+              "name": "label",
+              "type": "string",
+              "value": "Bar"
+            }
+          ]
+        },
+        {
+          "id": 37,
+          "name": "Primeur",
+          "type": "shopfront",
+          "x": 580,
+          "y": 600,
+          "width": 70,
+          "height": 40,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "side",
+              "type": "string",
+              "value": "bottom"
+            },
+            {
+              "name": "kind",
+              "type": "string",
+              "value": "greengrocer"
+            },
+            {
+              "name": "label",
+              "type": "string",
+              "value": "Primeur"
+            }
+          ]
+        },
+        {
+          "id": 38,
+          "name": "Café",
+          "type": "shopfront",
+          "x": 660,
+          "y": 600,
+          "width": 75,
+          "height": 40,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "side",
+              "type": "string",
+              "value": "bottom"
+            },
+            {
+              "name": "kind",
+              "type": "string",
+              "value": "cafe"
+            },
+            {
+              "name": "label",
+              "type": "string",
+              "value": "Café"
+            }
+          ]
+        },
+        {
+          "id": 39,
+          "name": "Bistrot",
+          "type": "shopfront",
+          "x": 810,
+          "y": 600,
+          "width": 80,
+          "height": 40,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "side",
+              "type": "string",
+              "value": "bottom"
+            },
+            {
+              "name": "kind",
+              "type": "string",
+              "value": "bistro"
+            },
+            {
+              "name": "label",
+              "type": "string",
+              "value": "Bistrot"
+            }
+          ]
+        },
+        {
+          "id": 40,
+          "name": "Chocolatier",
+          "type": "shopfront",
+          "x": 900,
+          "y": 600,
+          "width": 95,
+          "height": 40,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "side",
+              "type": "string",
+              "value": "bottom"
+            },
+            {
+              "name": "kind",
+              "type": "string",
+              "value": "chocolate"
+            },
+            {
+              "name": "label",
+              "type": "string",
+              "value": "Chocolatier"
+            }
+          ]
+        },
+        {
+          "id": 41,
+          "name": "Fleuriste",
+          "type": "shopfront",
+          "x": 1062,
+          "y": 600,
+          "width": 98,
+          "height": 40,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "side",
+              "type": "string",
+              "value": "bottom"
+            },
+            {
+              "name": "kind",
+              "type": "string",
+              "value": "florist"
+            },
+            {
+              "name": "label",
+              "type": "string",
+              "value": "Fleuriste"
+            }
+          ]
+        },
+        {
+          "id": 42,
+          "name": "Boucherie",
+          "type": "shopfront",
+          "x": 1200,
+          "y": 600,
+          "width": 80,
+          "height": 40,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "side",
+              "type": "string",
+              "value": "bottom"
+            },
+            {
+              "name": "kind",
+              "type": "string",
+              "value": "butcher"
+            },
+            {
+              "name": "label",
+              "type": "string",
+              "value": "Boucherie"
+            }
+          ]
+        },
+        {
+          "id": 43,
+          "name": "Café",
+          "type": "shopfront",
+          "x": 1290,
+          "y": 600,
+          "width": 70,
+          "height": 40,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "side",
+              "type": "string",
+              "value": "bottom"
+            },
+            {
+              "name": "kind",
+              "type": "string",
+              "value": "cafe"
+            },
+            {
+              "name": "label",
+              "type": "string",
+              "value": "Café"
+            }
+          ]
+        },
+        {
+          "id": 44,
+          "name": "Salon de thé",
+          "type": "shopfront",
+          "x": 1370,
+          "y": 600,
+          "width": 95,
+          "height": 40,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "side",
+              "type": "string",
+              "value": "bottom"
+            },
+            {
+              "name": "kind",
+              "type": "string",
+              "value": "tea"
+            },
+            {
+              "name": "label",
+              "type": "string",
+              "value": "Salon de thé"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "tilesets": [],
+  "nextlayerid": 5,
+  "nextobjectid": 45
+}
