@@ -1,0 +1,16 @@
+// Global styles.
+//
+// Colours are CSS variables generated at startup from src/app/theme/palette.ts
+// (applyPaletteCssVariables), so the palette is defined in exactly one place.
+// Available: one --color-<name> per base palette colour, plus the theme
+// tokens (--color-background, --color-text, --color-text-muted, --color-accent,
+// --color-accent-text, --color-error, ...).
+
+html,
+body {
+  margin: 0;
+  min-height: 100%;
+  background: var(--color-background);
+  color: var(--color-text);
+  font-family: Georgia, 'Times New Roman', serif;
+}

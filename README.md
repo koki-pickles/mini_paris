@@ -109,16 +109,21 @@ Colonnes du tableau : Backlog, To do, In progress, In review, Done.
 - **Personnages** : pixel art doux, couleurs pastel avec un contour foncé, environ 1,5 fois plus grands que la taille de base. Les sprites restent nets quand ils sont agrandis.
 - **Repères** : le pseudo de chaque joueur est affiché dans une étiquette bleu marine, et un cœur rouge apparaît à côté du match.
 - **Interface** : même style plat que le décor, avec des aplats crème et bleu marine, des accents rouges et des capitales espacées comme sur les enseignes.
-- **Palette commune** : crème, bleu marine, rouge, bleu-vert, jaune, vert.
+- **Palette commune** : crème `#F3E9D2`, bleu marine `#1F3A5F`, rouge `#C8423B`, bleu-vert `#3E8E8A`, jaune `#E9B949`, vert `#5B8C4A`. Elle est définie une seule fois dans `src/app/theme/palette.ts` (nuances claires et foncées calculées à partir de ces couleurs) et utilisée partout : en CSS via les variables `--color-*`, et dans Phaser. Pour changer de palette, il suffit de modifier ce fichier.
 
 ## Licences des graphismes
 
 | Élément | Dossier | Source | Licence |
 | --- | --- | --- | --- |
-| Décor et carte | `public/assets/maps`, `public/assets/tiles` | Dessinés par l'équipe | CC0 1.0 |
+| Décor de la rue Cler | `src/app/game/rue-cler.scene.ts` | Dessiné par l'équipe (illustration générée par le code à partir de la palette) | CC0 1.0 |
+| Plan de la rue Cler (rues, collisions, porte du restaurant) | `public/maps/rue-cler.json` | Tracé simplifié par l'équipe d'après [OpenStreetMap](https://www.openstreetmap.org/copyright) | ODbL 1.0 — © OpenStreetMap contributors |
 | Avatars et tenues | `public/assets/sprites` | Dessinés par l'équipe | CC0 1.0 |
 
 Toute image ajoutée qui vient d'ailleurs doit être libre de droits et inscrite dans ce tableau.
+
+### Crédits
+
+- Données cartographiques : © OpenStreetMap contributors, sous licence [ODbL](https://www.openstreetmap.org/copyright). Le tracé de la rue Cler (forme de la rue, rues transversales, emplacement des commerces) s'appuie sur OpenStreetMap.
 
 ## Organisation Git : branches et Pull Requests
 
