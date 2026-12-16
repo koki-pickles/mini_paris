@@ -19,7 +19,7 @@ Projet Angular + TypeScript réalisé en équipe, en Scrum, sur 3 sprints de 2 s
 
 ### Installation
 
-Prérequis : [Node.js](https://nodejs.org) 22 ou plus récent, et Git.
+Prérequis : [Node.js](https://nodejs.org) 22.22.3+ ou 24.15+ (exigé par Angular 22), et Git. Avec nvm : `nvm use` (version fixée dans `.nvmrc`).
 
 ```bash
 git clone https://github.com/koki-pickles/mini_paris.git
@@ -49,6 +49,7 @@ Le fichier `.env` n'est jamais envoyé sur GitHub.
 ### Lancer les tests
 
 ```bash
+npx playwright install chromium   # une seule fois : navigateur pour les tests (Phaser a besoin d'un vrai canvas)
 npm test           # tests unitaires en continu
 npm run test:ci    # tests unitaires, une seule exécution
 ```
@@ -97,7 +98,7 @@ Colonnes du tableau : Backlog, To do, In progress, In review, Done.
 ## Technologies
 
 - **Angular 22** et **TypeScript** : application, écrans et services
-- **Phaser 3** : moteur 2D du jeu (carte, déplacements, animations), dans un composant Angular
+- **Phaser 4** : moteur 2D du jeu (carte, déplacements, animations), dans un composant Angular
 - **Tiled** : zones de collision, portes et points de départ de la carte
 - **Supabase Realtime** : positions des joueurs en temps réel
 - **Vitest** : tests unitaires
@@ -121,17 +122,30 @@ Toute image ajoutée qui vient d'ailleurs doit être libre de droits et inscrite
 
 ## Organisation Git : branches et Pull Requests
 
-- `main` est protégée : on n'y pousse jamais directement.
-- Une branche par user story : `feature/us01`, `feature/us02`, etc.
-- Chaque branche est fusionnée dans `main` par une **Pull Request** qui cite son ticket (par exemple `Closes #3`) et qui est relue et approuvée par une autre membre.
-- Les tests doivent passer avant la fusion.
+- `main` : version stable, mise à jour **uniquement à la fin de chaque sprint**. Protégée.
+- `develop` : branche d'intégration du sprint en cours (branche par défaut du dépôt). Protégée.
+- Une branche par user story, créée depuis `develop` : `feature/us01`, `feature/us02`, etc.
+- On ne pousse jamais directement sur `main` ni sur `develop` : tout passe par une **Pull Request** relue et approuvée par une autre membre.
+- Chaque Pull Request de user story vise `develop` et cite son ticket (par exemple `Closes #3`).
+- Les tests doivent passer avant la fusion (`npm run test:ci`).
 
 ```bash
-git checkout main && git pull
+git checkout develop && git pull
 git checkout -b feature/us13
 # ... travail, commits ...
 git push -u origin feature/us13
-# puis ouvrir la Pull Request sur GitHub
+# puis ouvrir la Pull Request feature/us13 → develop sur GitHub
+```
+
+### Fin de sprint
+
+1. Vérifier que `develop` est stable (tests au vert, démo OK).
+2. Ouvrir une Pull Request `develop` → `main`, relue et approuvée.
+3. Après la fusion, taguer la version :
+
+```bash
+git checkout main && git pull
+git tag sprint-1 && git push origin sprint-1
 ```
 
 ### Rétrospectives de sprint
