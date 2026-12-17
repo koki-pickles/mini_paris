@@ -6,11 +6,11 @@ import {
   AVATAR_FEET,
   AVATAR_FRAME,
   AVATAR_SCALE,
-  DEFAULT_OUTFIT,
   avatarTextureKey,
   createAvatarAnimations,
   loadAvatarSheet,
 } from '../avatar/avatar-sprites';
+import { DEFAULT_OUTFIT, OUTFITS } from '../avatar/outfits';
 import { PlayerState } from '../multiplayer/protocol';
 import { DirectionKeys, computeVelocity } from '../player/movement';
 import { theme, toPhaserColor } from '../theme/palette';
@@ -48,8 +48,8 @@ export class RueClerScene extends Phaser.Scene {
 
   /** The local player, moved with the arrow keys or ZQSD. */
   player!: Phaser.Physics.Arcade.Sprite;
-  /** Outfit drawn for every player, until outfits can be chosen. */
-  readonly outfit = DEFAULT_OUTFIT;
+  /** The local player's outfit. */
+  readonly outfit: string;
   /** Direction the local player faces. */
   facing: Direction = 'down';
 
@@ -65,10 +65,11 @@ export class RueClerScene extends Phaser.Scene {
     private readonly session?: GameSession,
   ) {
     super('RueClerScene');
+    this.outfit = session?.outfit ?? DEFAULT_OUTFIT;
   }
 
   preload(): void {
-    loadAvatarSheet(this, this.outfit);
+    OUTFITS.forEach((o) => loadAvatarSheet(this, o.id));
   }
 
   create(): void {
@@ -151,7 +152,7 @@ export class RueClerScene extends Phaser.Scene {
   }
 
   private createPlayer(): void {
-    createAvatarAnimations(this, this.outfit);
+    OUTFITS.forEach((o) => createAvatarAnimations(this, o.id));
     this.player = this.physics.add.sprite(PLAYER_START.x, PLAYER_START.y, avatarTextureKey(this.outfit));
     this.player.setOrigin(0.5, 1).setScale(AVATAR_SCALE).setDepth(PLAYER_DEPTH).setCollideWorldBounds(true);
     (this.player.body as Phaser.Physics.Arcade.Body)

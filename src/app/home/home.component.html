@@ -17,6 +17,28 @@
       <p id="pseudo-error" class="error" role="alert">{{ errorMessage() }}</p>
     }
 
+    <fieldset class="outfits">
+      <legend>Ta tenue</legend>
+      @for (outfit of outfits; track outfit.id) {
+        <label class="outfit" [class.selected]="avatarService.outfit() === outfit.id">
+          <input
+            type="radio"
+            name="outfit"
+            [value]="outfit.id"
+            [checked]="avatarService.outfit() === outfit.id"
+            (change)="avatarService.setOutfit(outfit.id)"
+          />
+          <span
+            class="preview"
+            role="img"
+            [attr.aria-label]="outfit.label"
+            [style.background-image]="'url(' + sheetUrl(outfit.id) + ')'"
+          ></span>
+          {{ outfit.label }}
+        </label>
+      }
+    </fieldset>
+
     <button type="submit" [disabled]="pseudo.invalid">Jouer</button>
   </form>
 </main>

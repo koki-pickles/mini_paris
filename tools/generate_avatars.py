@@ -34,6 +34,13 @@ OUTFITS = {
         'hat': (236, 150, 160, 255), 'shoes': (90, 90, 110, 255),
         'coat': None,
     },
+    # Yellow raincoat, jeans, white trainers
+    'impermeable': {
+        'top': (250, 246, 238, 255), 'stripes': None,
+        'bottom': (150, 176, 214, 255), 'skirt': False,
+        'hat': None, 'shoes': (250, 248, 244, 255),
+        'coat': (246, 214, 120, 255), 'coat_shade': (222, 186, 92, 255),
+    },
 }
 
 DOWN, LEFT, RIGHT, UP = range(4)
