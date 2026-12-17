@@ -1,9 +1,20 @@
 import * as Phaser from 'phaser';
 import { GameMap, MapZone } from '../map/map.model';
 import { RESTAURANT_DOOR } from '../map/map.service';
+import { DirectionKeys, computeVelocity } from '../player/movement';
 import { theme, toPhaserColor } from '../theme/palette';
 
 export const BACKGROUND_TEXTURE = 'rue-cler-fond';
+export const PLAYER_TEXTURE = 'joueuse-provisoire';
+
+/** Placeholder player size (about 1.5 tiles tall), until the pixel avatar of US06. */
+export const PLAYER_SIZE = { width: 22, height: 30 } as const;
+/** Only the feet collide, so the body can overlap facades while the feet stay on the street. */
+export const PLAYER_FEET_HEIGHT = 8;
+/** Where the player appears: on Rue Cler, in front of the restaurant. */
+export const PLAYER_START = { x: 934, y: 480 } as const;
+/** Drawn above the background and the zones. */
+export const PLAYER_DEPTH = 10;
 
 const FONT = 'Georgia, "Times New Roman", serif';
 const c = (name: keyof typeof theme) => toPhaserColor(theme[name]);
@@ -19,8 +30,12 @@ export class RueClerScene extends Phaser.Scene {
   /** Invisible zone in front of the restaurant door. */
   restaurantDoor?: Phaser.GameObjects.Zone;
 
+  /** The local player, moved with the arrow keys or ZQSD. */
+  player!: Phaser.Physics.Arcade.Image;
+
   private graphics!: Phaser.GameObjects.Graphics;
   private labels: Phaser.GameObjects.Text[] = [];
+  private keys!: Record<'up' | 'down' | 'left' | 'right' | 'z' | 'q' | 's' | 'd', Phaser.Input.Keyboard.Key>;
 
   constructor(private readonly map: GameMap) {
     super('RueClerScene');
@@ -29,7 +44,66 @@ export class RueClerScene extends Phaser.Scene {
   create(): void {
     this.drawBackground();
     this.createZones();
+    this.createPlayer();
+    this.physics.world.setBounds(0, 0, this.map.width, this.map.height);
     this.cameras.main.setBounds(0, 0, this.map.width, this.map.height);
+    this.cameras.main.startFollow(this.player, true);
+  }
+
+  override update(): void {
+    const velocity = computeVelocity(this.heldDirections());
+    this.player.setVelocity(velocity.x, velocity.y);
+  }
+
+  /** Arrow keys or ZQSD (AZERTY keyboards). */
+  heldDirections(): DirectionKeys {
+    const k = this.keys;
+    return {
+      up: k.up.isDown || k.z.isDown,
+      down: k.down.isDown || k.s.isDown,
+      left: k.left.isDown || k.q.isDown,
+      right: k.right.isDown || k.d.isDown,
+    };
+  }
+
+  private createPlayer(): void {
+    if (!this.textures.exists(PLAYER_TEXTURE)) this.drawPlayerTexture();
+    const { width, height } = PLAYER_SIZE;
+    this.player = this.physics.add.image(PLAYER_START.x, PLAYER_START.y, PLAYER_TEXTURE);
+    this.player.setOrigin(0.5, 1).setDepth(PLAYER_DEPTH).setCollideWorldBounds(true);
+    (this.player.body as Phaser.Physics.Arcade.Body)
+      .setSize(width, PLAYER_FEET_HEIGHT, false)
+      .setOffset(0, height - PLAYER_FEET_HEIGHT)
+      .updateFromGameObject();
+    this.physics.add.collider(this.player, this.obstacles);
+
+    this.keys = this.input.keyboard!.addKeys({
+      up: 'UP',
+      down: 'DOWN',
+      left: 'LEFT',
+      right: 'RIGHT',
+      z: 'Z',
+      q: 'Q',
+      s: 'S',
+      d: 'D',
+    }) as typeof this.keys;
+  }
+
+  /** Rounded rectangle with a soft outline, replaced by the pixel avatar in US06. */
+  private drawPlayerTexture(): void {
+    const { width, height } = PLAYER_SIZE;
+    const outline = 2;
+    const g = this.make.graphics({}, false);
+    g.fillStyle(c('playerOutline')).fillRoundedRect(0, 0, width, height, 8);
+    g.fillStyle(c('player')).fillRoundedRect(
+      outline,
+      outline,
+      width - outline * 2,
+      height - outline * 2,
+      6,
+    );
+    g.generateTexture(PLAYER_TEXTURE, width, height);
+    g.destroy();
   }
 
   private drawBackground(): void {

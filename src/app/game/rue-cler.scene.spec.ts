@@ -4,7 +4,13 @@ import * as Phaser from 'phaser';
 import rueCler from '../../../public/maps/rue-cler.json';
 import { TiledMap } from '../map/map.model';
 import { MapService } from '../map/map.service';
-import { BACKGROUND_TEXTURE, RueClerScene } from './rue-cler.scene';
+import {
+  BACKGROUND_TEXTURE,
+  PLAYER_DEPTH,
+  PLAYER_SIZE,
+  PLAYER_START,
+  RueClerScene,
+} from './rue-cler.scene';
 
 /** Resolves once Phaser has run create(). */
 class TestRueClerScene extends RueClerScene {
@@ -48,7 +54,9 @@ describe('RueClerScene', () => {
 
   it('should bake the poster into a background texture', () => {
     expect(scene.textures.exists(BACKGROUND_TEXTURE)).toBe(true);
-    const image = scene.children.list.find((o) => o instanceof Phaser.GameObjects.Image) as Phaser.GameObjects.Image;
+    const image = scene.children.list.find(
+      (o) => o instanceof Phaser.GameObjects.Image,
+    ) as Phaser.GameObjects.Image;
     expect(image.texture.key).toBe(BACKGROUND_TEXTURE);
   });
 
@@ -67,6 +75,97 @@ describe('RueClerScene', () => {
   it('should create the restaurant door zone', () => {
     const door = map().doors.find((d) => d.name === 'porte-restaurant')!;
     const body = scene.restaurantDoor!.body as Phaser.Physics.Arcade.StaticBody;
-    expect([body.x, body.y, body.width, body.height]).toEqual([door.x, door.y, door.width, door.height]);
+    expect([body.x, body.y, body.width, body.height]).toEqual([
+      door.x,
+      door.y,
+      door.width,
+      door.height,
+    ]);
+  });
+
+  describe('player', () => {
+    const body = () => scene.player.body as Phaser.Physics.Arcade.Body;
+    const hold = (...keys: string[]) => {
+      for (const k of keys) scene.input.keyboard!.addKey(k).isDown = true;
+    };
+    /** Runs the scene update and physics for the given number of 60 fps frames. */
+    const run = (frames: number) => {
+      for (let i = 0; i < frames; i++) {
+        scene.update();
+        scene.physics.world.update(0, 1000 / 60);
+        scene.physics.world.postUpdate();
+      }
+    };
+
+    beforeEach(() => {
+      // Drive the scene by hand so the browser's own game loop doesn't interfere.
+      game.loop.sleep();
+      scene.physics.world.fixedStep = false;
+    });
+
+    it('should start on Rue Cler in front of the restaurant, drawn above the background', () => {
+      expect([scene.player.x, scene.player.y]).toEqual([PLAYER_START.x, PLAYER_START.y]);
+      expect(scene.player.texture.key).not.toBe(BACKGROUND_TEXTURE);
+      expect([scene.player.width, scene.player.height]).toEqual([
+        PLAYER_SIZE.width,
+        PLAYER_SIZE.height,
+      ]);
+      expect(scene.player.depth).toBe(PLAYER_DEPTH);
+    });
+
+    it('should collide with its feet only', () => {
+      expect(body().height).toBeLessThan(PLAYER_SIZE.height);
+      expect(body().bottom).toBeCloseTo(PLAYER_START.y);
+    });
+
+    it('should move with the arrow keys and with ZQSD', () => {
+      hold('RIGHT');
+      run(1);
+      expect(body().velocity.x).toBeGreaterThan(0);
+      scene.input.keyboard!.addKey('RIGHT').isDown = false;
+      hold('Q');
+      run(1);
+      expect(body().velocity.x).toBeLessThan(0);
+    });
+
+    it('should stop when the keys are released', () => {
+      hold('DOWN');
+      run(5);
+      scene.input.keyboard!.addKey('DOWN').isDown = false;
+      run(1);
+      const { x, y } = scene.player;
+      run(5);
+      expect(body().velocity.x).toBe(0);
+      expect(body().velocity.y).toBe(0);
+      expect([scene.player.x, scene.player.y]).toEqual([x, y]);
+    });
+
+    it('should be blocked by the facades', () => {
+      const facadeBottom = Math.max(
+        ...scene.obstacles
+          .filter((o) => o.name.startsWith('facades-ouest'))
+          .map((o) => (o.body as Phaser.Physics.Arcade.StaticBody).bottom),
+      );
+      hold('UP');
+      run(120);
+      expect(body().top).toBeGreaterThanOrEqual(facadeBottom - 1);
+      expect(scene.player.y).toBeLessThan(PLAYER_START.y);
+    });
+
+    it('should be blocked by the Seine', () => {
+      const seine = scene.obstacles.find((o) => o.name === 'seine')!
+        .body as Phaser.Physics.Arcade.StaticBody;
+      scene.player.setPosition(1400, PLAYER_START.y);
+      hold('RIGHT');
+      run(120);
+      expect(body().right).toBeLessThanOrEqual(seine.left + 1);
+    });
+
+    it('should be followed by the camera, which stays inside the map', () => {
+      const camera = scene.cameras.main;
+      const m = map();
+      expect((camera as unknown as { _follow: unknown })._follow).toBe(scene.player);
+      expect([camera.getBounds().width, camera.getBounds().height]).toEqual([m.width, m.height]);
+    });
   });
 });
