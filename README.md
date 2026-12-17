@@ -44,7 +44,7 @@ Sans configuration, le jeu tourne en mode local, entre onglets du même navigate
 3. À la racine du dépôt, copier `.env.example` en `.env` et y coller ces deux valeurs.
 4. Relancer `npm start`.
 
-Le fichier `.env` n'est jamais envoyé sur GitHub.
+Le fichier `.env` n'est jamais envoyé sur GitHub. À chaque `npm start`, `npm run build` ou `npm test`, le script `scripts/set-env.mjs` écrit `src/environments/environment.ts` à partir de `.env` (ce fichier est lui aussi ignoré par Git). Aucune table n'est nécessaire : le jeu utilise seulement les canaux *Broadcast* de Supabase Realtime.
 
 ### Lancer les tests
 
