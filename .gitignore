@@ -46,3 +46,7 @@ Thumbs.db
 
 # Vitest browser failure screenshots
 __screenshots__/
+
+# Supabase keys: never in the repository
+.env
+src/environments/environment.ts

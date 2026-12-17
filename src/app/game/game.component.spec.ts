@@ -1,10 +1,19 @@
 import { TestBed } from '@angular/core/testing';
 import * as Phaser from 'phaser';
+import { provideRouter, Router } from '@angular/router';
 import { GameMap } from '../map/map.model';
+import { FakeTransport } from '../multiplayer/fake-transport';
+import { REALTIME_TRANSPORT } from '../multiplayer/transport.token';
+import { PlayerService } from '../player/player.service';
 import { MapService } from '../map/map.service';
 import { GameComponent } from './game.component';
 import { PHASER_GAME_FACTORY, VIEWPORT } from './game.config';
 import { RueClerScene } from './rue-cler.scene';
+
+/** Lets the component's async start-up (map, then multiplayer) finish. */
+const settle = async () => {
+  for (let i = 0; i < 5; i++) await new Promise((resolve) => setTimeout(resolve));
+};
 
 const map: GameMap = { width: 1600, height: 900, properties: {}, streets: [], collisions: [], doors: [], shopfronts: [] };
 
@@ -12,10 +21,12 @@ describe('GameComponent', () => {
   let fakeGame: { destroy: ReturnType<typeof vi.fn> };
   let gameFactory: ReturnType<typeof vi.fn>;
   let resolveMap: (m: GameMap) => void;
+  let transport: FakeTransport;
 
   beforeEach(async () => {
     fakeGame = { destroy: vi.fn() };
     gameFactory = vi.fn(() => fakeGame as unknown as Phaser.Game);
+    transport = new FakeTransport();
     const mapService = { load: () => new Promise<GameMap>((resolve) => (resolveMap = resolve)) };
 
     await TestBed.configureTestingModule({
@@ -23,9 +34,14 @@ describe('GameComponent', () => {
       providers: [
         { provide: PHASER_GAME_FACTORY, useValue: gameFactory },
         { provide: MapService, useValue: mapService },
+        { provide: REALTIME_TRANSPORT, useValue: async () => transport },
+        provideRouter([]),
       ],
     }).compileComponents();
+    TestBed.inject(PlayerService).setPseudo('koki');
   });
+
+  afterEach(() => localStorage.clear());
 
   it('should create without error and start the Rue Cler scene once the map is loaded', async () => {
     const fixture = TestBed.createComponent(GameComponent);
@@ -34,7 +50,7 @@ describe('GameComponent', () => {
     expect(gameFactory).not.toHaveBeenCalled();
 
     resolveMap(map);
-    await fixture.whenStable();
+    await settle();
 
     const container = fixture.nativeElement.querySelector('.game-container');
     expect(gameFactory).toHaveBeenCalledTimes(1);
@@ -49,7 +65,7 @@ describe('GameComponent', () => {
     const fixture = TestBed.createComponent(GameComponent);
     fixture.detectChanges();
     resolveMap(map);
-    await fixture.whenStable();
+    await settle();
 
     fixture.destroy();
 
@@ -65,6 +81,32 @@ describe('GameComponent', () => {
     resolveMap(map);
     await Promise.resolve();
 
+    expect(gameFactory).not.toHaveBeenCalled();
+  });
+
+  it('should join the map with the pseudo and leave it when destroyed', async () => {
+    const fixture = TestBed.createComponent(GameComponent);
+    fixture.detectChanges();
+    resolveMap(map);
+    await settle();
+
+    const hello = transport.sent[0];
+    expect(hello.type === 'state' && hello.player.pseudo).toBe('koki');
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('.status').textContent).toContain('1 joueur(s)');
+
+    fixture.destroy();
+    expect(transport.sent.at(-1)?.type).toBe('bye');
+    expect(transport.closed).toBe(true);
+  });
+
+  it('should go back to the home screen without a pseudo', async () => {
+    localStorage.clear();
+    const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+    const fixture = TestBed.createComponent(GameComponent);
+    fixture.detectChanges();
+    await settle();
+    expect(navigate).toHaveBeenCalledWith(['/']);
     expect(gameFactory).not.toHaveBeenCalled();
   });
 });

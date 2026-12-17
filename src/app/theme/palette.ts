@@ -74,6 +74,10 @@ export const theme = {
 
   player: palette.rouge,
   playerOutline: darken(palette.rouge, 0.35),
+  remotePlayer: palette.bleuVert,
+  remotePlayerOutline: darken(palette.bleuVert, 0.35),
+  nameTag: palette.bleuMarine,
+  nameTagText: palette.creme,
 } as const;
 
 export type ThemeColor = keyof typeof theme;

@@ -168,4 +168,34 @@ describe('RueClerScene', () => {
       expect([camera.getBounds().width, camera.getBounds().height]).toEqual([m.width, m.height]);
     });
   });
+
+  describe('remote players', () => {
+    const cyrine = { id: 'c', pseudo: 'Cyrine', x: 600, y: 500, joinedAt: 0 };
+
+    it('should show a remote player with their pseudo', () => {
+      scene.syncRemotePlayers([cyrine]);
+      const sprite = scene.remoteSprites.get('c')!;
+      expect(sprite.label.text).toBe('Cyrine');
+      expect(sprite.label.y).toBeLessThan(sprite.avatar.y - PLAYER_SIZE.height);
+    });
+
+    it('should glide a remote player towards their new position', () => {
+      scene.syncRemotePlayers([cyrine]);
+      scene.syncRemotePlayers([{ ...cyrine, x: 700 }]);
+      const { avatar } = scene.remoteSprites.get('c')!;
+      expect(avatar.x).toBeGreaterThan(600);
+      expect(avatar.x).toBeLessThan(700);
+      for (let i = 0; i < 60; i++) scene.syncRemotePlayers([{ ...cyrine, x: 700 }]);
+      expect(avatar.x).toBeCloseTo(700);
+    });
+
+    it('should remove a player who left', () => {
+      scene.syncRemotePlayers([cyrine]);
+      const { avatar, label } = scene.remoteSprites.get('c')!;
+      scene.syncRemotePlayers([]);
+      expect(scene.remoteSprites.size).toBe(0);
+      expect(avatar.active).toBe(false);
+      expect(label.active).toBe(false);
+    });
+  });
 });

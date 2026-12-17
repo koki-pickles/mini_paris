@@ -1,21 +1,44 @@
 import { AfterViewInit, Component, ElementRef, OnDestroy, inject, viewChild } from '@angular/core';
+import { Router } from '@angular/router';
 import * as Phaser from 'phaser';
 import { MapService } from '../map/map.service';
+import { MultiplayerService } from '../multiplayer/multiplayer.service';
+import { PlayerService } from '../player/player.service';
 import { theme } from '../theme/palette';
+import { GameSession } from './game-session';
 import { PHASER_GAME_FACTORY, VIEWPORT } from './game.config';
-import { RueClerScene } from './rue-cler.scene';
+import { PLAYER_START, RueClerScene } from './rue-cler.scene';
 
 @Component({
   selector: 'app-game',
-  template: '<div #gameContainer class="game-container"></div>',
+  template: `
+    <div #gameContainer class="game-container"></div>
+    @if (multiplayer.connected()) {
+      <p class="status">
+        Mode {{ multiplayer.mode() }} · {{ multiplayer.remotePlayers().length + 1 }} joueur(s) sur la carte
+      </p>
+    }
+  `,
   styles: `
     :host {
       display: block;
+      position: relative;
     }
     .game-container {
       width: 100%;
       aspect-ratio: 16 / 9;
       max-height: 100vh;
+    }
+    .status {
+      position: absolute;
+      top: 0.5rem;
+      left: 0.5rem;
+      margin: 0;
+      padding: 0.25rem 0.6rem;
+      background: var(--color-name-tag);
+      color: var(--color-name-tag-text);
+      font-size: 0.8rem;
+      letter-spacing: 0.05em;
     }
   `,
 })
@@ -23,12 +46,35 @@ export class GameComponent implements AfterViewInit, OnDestroy {
   private readonly gameContainer = viewChild.required<ElementRef<HTMLDivElement>>('gameContainer');
   private readonly createGame = inject(PHASER_GAME_FACTORY);
   private readonly mapService = inject(MapService);
+  private readonly playerService = inject(PlayerService);
+  private readonly router = inject(Router);
+  protected readonly multiplayer = inject(MultiplayerService);
   private game?: Phaser.Game;
   private destroyed = false;
 
   async ngAfterViewInit(): Promise<void> {
+    const pseudo = this.playerService.getPseudo();
+    if (!pseudo) {
+      await this.router.navigate(['/']);
+      return;
+    }
     const map = await this.mapService.load();
     if (this.destroyed) return;
+
+    await this.multiplayer.join({
+      id: crypto.randomUUID(),
+      pseudo,
+      x: PLAYER_START.x,
+      y: PLAYER_START.y,
+      joinedAt: Date.now(),
+    });
+    if (this.destroyed) return;
+
+    const session: GameSession = {
+      pseudo,
+      sendPosition: (position) => this.multiplayer.sendPosition(position),
+      remotePlayers: () => this.multiplayer.remotePlayers(),
+    };
     this.game = this.createGame({
       type: Phaser.AUTO,
       width: VIEWPORT.width,
@@ -37,12 +83,13 @@ export class GameComponent implements AfterViewInit, OnDestroy {
       backgroundColor: theme.background,
       physics: { default: 'arcade', arcade: { debug: false } },
       scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },
-      scene: [new RueClerScene(map)],
+      scene: [new RueClerScene(map, session)],
     });
   }
 
   ngOnDestroy(): void {
     this.destroyed = true;
+    this.multiplayer.leave();
     this.game?.destroy(true);
     this.game = undefined;
   }

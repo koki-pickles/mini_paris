@@ -1,11 +1,14 @@
 import * as Phaser from 'phaser';
 import { GameMap, MapZone } from '../map/map.model';
 import { RESTAURANT_DOOR } from '../map/map.service';
+import { PlayerState } from '../multiplayer/protocol';
 import { DirectionKeys, computeVelocity } from '../player/movement';
 import { theme, toPhaserColor } from '../theme/palette';
+import { GameSession } from './game-session';
 
 export const BACKGROUND_TEXTURE = 'rue-cler-fond';
 export const PLAYER_TEXTURE = 'joueuse-provisoire';
+export const REMOTE_PLAYER_TEXTURE = 'joueuse-distante-provisoire';
 
 /** Placeholder player size (about 1.5 tiles tall), until the pixel avatar of US06. */
 export const PLAYER_SIZE = { width: 22, height: 30 } as const;
@@ -15,6 +18,14 @@ export const PLAYER_FEET_HEIGHT = 8;
 export const PLAYER_START = { x: 934, y: 480 } as const;
 /** Drawn above the background and the zones. */
 export const PLAYER_DEPTH = 10;
+/** Share of the remaining distance a remote player covers each frame, to smooth out the 10 updates per second. */
+export const REMOTE_SMOOTHING = 0.3;
+
+/** A remote player on screen. */
+export interface RemoteSprite {
+  avatar: Phaser.GameObjects.Image;
+  label: Phaser.GameObjects.Text;
+}
 
 const FONT = 'Georgia, "Times New Roman", serif';
 const c = (name: keyof typeof theme) => toPhaserColor(theme[name]);
@@ -33,11 +44,17 @@ export class RueClerScene extends Phaser.Scene {
   /** The local player, moved with the arrow keys or ZQSD. */
   player!: Phaser.Physics.Arcade.Image;
 
+  /** Other players, by id. */
+  readonly remoteSprites = new Map<string, RemoteSprite>();
+
   private graphics!: Phaser.GameObjects.Graphics;
   private labels: Phaser.GameObjects.Text[] = [];
   private keys!: Record<'up' | 'down' | 'left' | 'right' | 'z' | 'q' | 's' | 'd', Phaser.Input.Keyboard.Key>;
 
-  constructor(private readonly map: GameMap) {
+  constructor(
+    private readonly map: GameMap,
+    private readonly session?: GameSession,
+  ) {
     super('RueClerScene');
   }
 
@@ -53,6 +70,47 @@ export class RueClerScene extends Phaser.Scene {
   override update(): void {
     const velocity = computeVelocity(this.heldDirections());
     this.player.setVelocity(velocity.x, velocity.y);
+    if (!this.session) return;
+    this.session.sendPosition({ x: Math.round(this.player.x), y: Math.round(this.player.y) });
+    this.syncRemotePlayers(this.session.remotePlayers());
+  }
+
+  /** Adds, moves and removes remote players to match the latest list. */
+  syncRemotePlayers(players: readonly PlayerState[]): void {
+    const ids = new Set(players.map((p) => p.id));
+    for (const [id, sprite] of this.remoteSprites) {
+      if (ids.has(id)) continue;
+      sprite.avatar.destroy();
+      sprite.label.destroy();
+      this.remoteSprites.delete(id);
+    }
+    for (const p of players) {
+      let sprite = this.remoteSprites.get(p.id);
+      if (!sprite) {
+        sprite = this.createRemoteSprite(p);
+        this.remoteSprites.set(p.id, sprite);
+      }
+      const { avatar, label } = sprite;
+      avatar.setPosition(
+        Phaser.Math.Linear(avatar.x, p.x, REMOTE_SMOOTHING),
+        Phaser.Math.Linear(avatar.y, p.y, REMOTE_SMOOTHING),
+      );
+      label.setText(p.pseudo).setPosition(avatar.x, avatar.y - PLAYER_SIZE.height - 4);
+    }
+  }
+
+  private createRemoteSprite(p: PlayerState): RemoteSprite {
+    const avatar = this.add.image(p.x, p.y, REMOTE_PLAYER_TEXTURE).setOrigin(0.5, 1).setDepth(PLAYER_DEPTH);
+    const label = this.add
+      .text(p.x, p.y, p.pseudo, {
+        fontFamily: FONT,
+        fontSize: '12px',
+        fontStyle: 'bold',
+        color: theme.nameTag,
+      })
+      .setOrigin(0.5, 1)
+      .setDepth(PLAYER_DEPTH + 2);
+    return { avatar, label };
   }
 
   /** Arrow keys or ZQSD (AZERTY keyboards). */
@@ -67,7 +125,10 @@ export class RueClerScene extends Phaser.Scene {
   }
 
   private createPlayer(): void {
-    if (!this.textures.exists(PLAYER_TEXTURE)) this.drawPlayerTexture();
+    if (!this.textures.exists(PLAYER_TEXTURE)) this.drawPlaceholderTexture(PLAYER_TEXTURE, 'player', 'playerOutline');
+    if (!this.textures.exists(REMOTE_PLAYER_TEXTURE)) {
+      this.drawPlaceholderTexture(REMOTE_PLAYER_TEXTURE, 'remotePlayer', 'remotePlayerOutline');
+    }
     const { width, height } = PLAYER_SIZE;
     this.player = this.physics.add.image(PLAYER_START.x, PLAYER_START.y, PLAYER_TEXTURE);
     this.player.setOrigin(0.5, 1).setDepth(PLAYER_DEPTH).setCollideWorldBounds(true);
@@ -90,19 +151,13 @@ export class RueClerScene extends Phaser.Scene {
   }
 
   /** Rounded rectangle with a soft outline, replaced by the pixel avatar in US06. */
-  private drawPlayerTexture(): void {
+  private drawPlaceholderTexture(key: string, fill: keyof typeof theme, outlineColor: keyof typeof theme): void {
     const { width, height } = PLAYER_SIZE;
     const outline = 2;
     const g = this.make.graphics({}, false);
-    g.fillStyle(c('playerOutline')).fillRoundedRect(0, 0, width, height, 8);
-    g.fillStyle(c('player')).fillRoundedRect(
-      outline,
-      outline,
-      width - outline * 2,
-      height - outline * 2,
-      6,
-    );
-    g.generateTexture(PLAYER_TEXTURE, width, height);
+    g.fillStyle(c(outlineColor)).fillRoundedRect(0, 0, width, height, 8);
+    g.fillStyle(c(fill)).fillRoundedRect(outline, outline, width - outline * 2, height - outline * 2, 6);
+    g.generateTexture(key, width, height);
     g.destroy();
   }
 
