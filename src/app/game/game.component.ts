@@ -2,7 +2,7 @@ import { AfterViewInit, Component, ElementRef, OnDestroy, inject, viewChild } fr
 import * as Phaser from 'phaser';
 import { MapService } from '../map/map.service';
 import { theme } from '../theme/palette';
-import { PHASER_GAME_FACTORY } from './game.config';
+import { PHASER_GAME_FACTORY, VIEWPORT } from './game.config';
 import { RueClerScene } from './rue-cler.scene';
 
 @Component({
@@ -31,8 +31,8 @@ export class GameComponent implements AfterViewInit, OnDestroy {
     if (this.destroyed) return;
     this.game = this.createGame({
       type: Phaser.AUTO,
-      width: map.width,
-      height: map.height,
+      width: VIEWPORT.width,
+      height: VIEWPORT.height,
       parent: this.gameContainer().nativeElement,
       backgroundColor: theme.background,
       physics: { default: 'arcade', arcade: { debug: false } },

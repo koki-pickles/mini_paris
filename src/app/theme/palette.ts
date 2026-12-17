@@ -71,6 +71,9 @@ export const theme = {
   seine: palette.bleuVert,
   seineWave: lighten(palette.bleuVert, 0.5),
   tree: palette.vert,
+
+  player: palette.rouge,
+  playerOutline: darken(palette.rouge, 0.35),
 } as const;
 
 export type ThemeColor = keyof typeof theme;

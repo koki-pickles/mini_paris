@@ -3,7 +3,7 @@ import * as Phaser from 'phaser';
 import { GameMap } from '../map/map.model';
 import { MapService } from '../map/map.service';
 import { GameComponent } from './game.component';
-import { PHASER_GAME_FACTORY } from './game.config';
+import { PHASER_GAME_FACTORY, VIEWPORT } from './game.config';
 import { RueClerScene } from './rue-cler.scene';
 
 const map: GameMap = { width: 1600, height: 900, properties: {}, streets: [], collisions: [], doors: [], shopfronts: [] };
@@ -40,8 +40,8 @@ describe('GameComponent', () => {
     expect(gameFactory).toHaveBeenCalledTimes(1);
     const config = gameFactory.mock.calls[0][0] as Phaser.Types.Core.GameConfig;
     expect(config.parent).toBe(container);
-    expect(config.width).toBe(1600);
-    expect(config.height).toBe(900);
+    expect(config.width).toBe(VIEWPORT.width);
+    expect(config.height).toBe(VIEWPORT.height);
     expect((config.scene as Phaser.Scene[])[0]).toBeInstanceOf(RueClerScene);
   });
 
