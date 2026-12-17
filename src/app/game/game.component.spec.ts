@@ -2,6 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import * as Phaser from 'phaser';
 import { provideRouter, Router } from '@angular/router';
 import { AvatarService } from '../avatar/avatar.service';
+import { InterestsService } from '../dating/interests.service';
 import { GameMap } from '../map/map.model';
 import { FakeTransport } from '../multiplayer/fake-transport';
 import { REALTIME_TRANSPORT } from '../multiplayer/transport.token';
@@ -40,6 +41,7 @@ describe('GameComponent', () => {
       ],
     }).compileComponents();
     TestBed.inject(PlayerService).setPseudo('koki');
+    TestBed.inject(InterestsService).setInterests(['Cuisine', 'Voyage', 'Mode']);
   });
 
   afterEach(() => localStorage.clear());
@@ -93,6 +95,7 @@ describe('GameComponent', () => {
 
     const hello = transport.sent[0];
     expect(hello.type === 'state' && hello.player.pseudo).toBe('koki');
+    expect(hello.type === 'state' && hello.player.interests).toEqual(['Cuisine', 'Voyage', 'Mode']);
     fixture.detectChanges();
     expect(fixture.nativeElement.querySelector('.status').textContent).toContain('1 joueur(s)');
 
@@ -120,5 +123,15 @@ describe('GameComponent', () => {
     await settle();
     const scene = (gameFactory.mock.calls[0][0] as Phaser.Types.Core.GameConfig).scene as RueClerScene[];
     expect(scene[0].outfit).toBe('impermeable');
+  });
+
+  it('should ask for the interests first when they are not chosen', async () => {
+    vi.spyOn(TestBed.inject(InterestsService), 'hasChosen').mockReturnValue(false);
+    const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+    const fixture = TestBed.createComponent(GameComponent);
+    fixture.detectChanges();
+    await settle();
+    expect(navigate).toHaveBeenCalledWith(['/interets']);
+    expect(gameFactory).not.toHaveBeenCalled();
   });
 });

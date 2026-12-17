@@ -183,7 +183,7 @@ describe('RueClerScene', () => {
   });
 
   describe('remote players', () => {
-    const cyrine: PlayerState = { id: 'c', pseudo: 'Cyrine', outfit: 'impermeable', x: 600, y: 500, joinedAt: 0, direction: 'down', moving: false };
+    const cyrine: PlayerState = { id: 'c', pseudo: 'Cyrine', outfit: 'impermeable', interests: ['Cuisine', 'Sport', 'Musique'], x: 600, y: 500, joinedAt: 0, direction: 'down', moving: false };
 
     it('should show a remote player with their pseudo', () => {
       scene.syncRemotePlayers([cyrine]);

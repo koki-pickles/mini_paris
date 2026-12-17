@@ -2,6 +2,7 @@ import { AfterViewInit, Component, ElementRef, OnDestroy, inject, viewChild } fr
 import { Router } from '@angular/router';
 import * as Phaser from 'phaser';
 import { AvatarService } from '../avatar/avatar.service';
+import { InterestsService } from '../dating/interests.service';
 import { MapService } from '../map/map.service';
 import { MultiplayerService } from '../multiplayer/multiplayer.service';
 import { PlayerService } from '../player/player.service';
@@ -50,6 +51,7 @@ export class GameComponent implements AfterViewInit, OnDestroy {
   private readonly playerService = inject(PlayerService);
   private readonly router = inject(Router);
   private readonly avatarService = inject(AvatarService);
+  private readonly interestsService = inject(InterestsService);
   protected readonly multiplayer = inject(MultiplayerService);
   private game?: Phaser.Game;
   private destroyed = false;
@@ -60,6 +62,10 @@ export class GameComponent implements AfterViewInit, OnDestroy {
       await this.router.navigate(['/']);
       return;
     }
+    if (!this.interestsService.hasChosen()) {
+      await this.router.navigate(['/interets']);
+      return;
+    }
     const map = await this.mapService.load();
     if (this.destroyed) return;
 
@@ -67,6 +73,7 @@ export class GameComponent implements AfterViewInit, OnDestroy {
       id: crypto.randomUUID(),
       pseudo,
       outfit: this.avatarService.outfit(),
+      interests: this.interestsService.interests(),
       x: PLAYER_START.x,
       y: PLAYER_START.y,
       direction: 'down',
