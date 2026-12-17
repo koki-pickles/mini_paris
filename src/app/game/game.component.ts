@@ -66,6 +66,8 @@ export class GameComponent implements AfterViewInit, OnDestroy {
       pseudo,
       x: PLAYER_START.x,
       y: PLAYER_START.y,
+      direction: 'down',
+      moving: false,
       joinedAt: Date.now(),
     });
     if (this.destroyed) return;

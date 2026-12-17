@@ -21,7 +21,7 @@ function fakeSupabase() {
   return { client, channel };
 }
 
-const state: Message = { type: 'state', player: { id: 'a', pseudo: 'koki', x: 1, y: 2, joinedAt: 0 } };
+const state: Message = { type: 'state', player: { id: 'a', pseudo: 'koki', x: 1, y: 2, joinedAt: 0, direction: 'down', moving: false } };
 
 describe('SupabaseTransport', () => {
   it('should join the broadcast channel without echoing its own messages', () => {

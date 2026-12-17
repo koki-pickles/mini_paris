@@ -1,19 +1,24 @@
 import * as Phaser from 'phaser';
 import { GameMap, MapZone } from '../map/map.model';
 import { RESTAURANT_DOOR } from '../map/map.service';
+import { Direction, animationKey, facingDirection } from '../avatar/animation';
+import {
+  AVATAR_FEET,
+  AVATAR_FRAME,
+  AVATAR_SCALE,
+  DEFAULT_OUTFIT,
+  avatarTextureKey,
+  createAvatarAnimations,
+  loadAvatarSheet,
+} from '../avatar/avatar-sprites';
 import { PlayerState } from '../multiplayer/protocol';
 import { DirectionKeys, computeVelocity } from '../player/movement';
 import { theme, toPhaserColor } from '../theme/palette';
 import { GameSession } from './game-session';
 
 export const BACKGROUND_TEXTURE = 'rue-cler-fond';
-export const PLAYER_TEXTURE = 'joueuse-provisoire';
-export const REMOTE_PLAYER_TEXTURE = 'joueuse-distante-provisoire';
-
-/** Placeholder player size (about 1.5 tiles tall), until the pixel avatar of US06. */
-export const PLAYER_SIZE = { width: 22, height: 30 } as const;
-/** Only the feet collide, so the body can overlap facades while the feet stay on the street. */
-export const PLAYER_FEET_HEIGHT = 8;
+/** Height of an avatar on screen, used to place the name above the head. */
+export const AVATAR_HEIGHT = AVATAR_FRAME * AVATAR_SCALE;
 /** Where the player appears: on Rue Cler, in front of the restaurant. */
 export const PLAYER_START = { x: 934, y: 480 } as const;
 /** Drawn above the background and the zones. */
@@ -23,7 +28,7 @@ export const REMOTE_SMOOTHING = 0.3;
 
 /** A remote player on screen. */
 export interface RemoteSprite {
-  avatar: Phaser.GameObjects.Image;
+  avatar: Phaser.GameObjects.Sprite;
   label: Phaser.GameObjects.Text;
 }
 
@@ -42,7 +47,11 @@ export class RueClerScene extends Phaser.Scene {
   restaurantDoor?: Phaser.GameObjects.Zone;
 
   /** The local player, moved with the arrow keys or ZQSD. */
-  player!: Phaser.Physics.Arcade.Image;
+  player!: Phaser.Physics.Arcade.Sprite;
+  /** Outfit drawn for every player, until outfits can be chosen. */
+  readonly outfit = DEFAULT_OUTFIT;
+  /** Direction the local player faces. */
+  facing: Direction = 'down';
 
   /** Other players, by id. */
   readonly remoteSprites = new Map<string, RemoteSprite>();
@@ -58,6 +67,10 @@ export class RueClerScene extends Phaser.Scene {
     super('RueClerScene');
   }
 
+  preload(): void {
+    loadAvatarSheet(this, this.outfit);
+  }
+
   create(): void {
     this.drawBackground();
     this.createZones();
@@ -70,8 +83,16 @@ export class RueClerScene extends Phaser.Scene {
   override update(): void {
     const velocity = computeVelocity(this.heldDirections());
     this.player.setVelocity(velocity.x, velocity.y);
+    const moving = velocity.x !== 0 || velocity.y !== 0;
+    this.facing = facingDirection(velocity, this.facing);
+    this.player.anims.play(animationKey(this.outfit, this.facing, moving), true);
     if (!this.session) return;
-    this.session.sendPosition({ x: Math.round(this.player.x), y: Math.round(this.player.y) });
+    this.session.sendPosition({
+      x: Math.round(this.player.x),
+      y: Math.round(this.player.y),
+      direction: this.facing,
+      moving,
+    });
     this.syncRemotePlayers(this.session.remotePlayers());
   }
 
@@ -95,12 +116,17 @@ export class RueClerScene extends Phaser.Scene {
         Phaser.Math.Linear(avatar.x, p.x, REMOTE_SMOOTHING),
         Phaser.Math.Linear(avatar.y, p.y, REMOTE_SMOOTHING),
       );
-      label.setText(p.pseudo).setPosition(avatar.x, avatar.y - PLAYER_SIZE.height - 4);
+      avatar.anims.play(animationKey(this.outfit, p.direction, p.moving), true);
+      label.setText(p.pseudo).setPosition(avatar.x, avatar.y - AVATAR_HEIGHT);
     }
   }
 
   private createRemoteSprite(p: PlayerState): RemoteSprite {
-    const avatar = this.add.image(p.x, p.y, REMOTE_PLAYER_TEXTURE).setOrigin(0.5, 1).setDepth(PLAYER_DEPTH);
+    const avatar = this.add
+      .sprite(p.x, p.y, avatarTextureKey(this.outfit))
+      .setOrigin(0.5, 1)
+      .setScale(AVATAR_SCALE)
+      .setDepth(PLAYER_DEPTH);
     const label = this.add
       .text(p.x, p.y, p.pseudo, {
         fontFamily: FONT,
@@ -125,17 +151,14 @@ export class RueClerScene extends Phaser.Scene {
   }
 
   private createPlayer(): void {
-    if (!this.textures.exists(PLAYER_TEXTURE)) this.drawPlaceholderTexture(PLAYER_TEXTURE, 'player', 'playerOutline');
-    if (!this.textures.exists(REMOTE_PLAYER_TEXTURE)) {
-      this.drawPlaceholderTexture(REMOTE_PLAYER_TEXTURE, 'remotePlayer', 'remotePlayerOutline');
-    }
-    const { width, height } = PLAYER_SIZE;
-    this.player = this.physics.add.image(PLAYER_START.x, PLAYER_START.y, PLAYER_TEXTURE);
-    this.player.setOrigin(0.5, 1).setDepth(PLAYER_DEPTH).setCollideWorldBounds(true);
+    createAvatarAnimations(this, this.outfit);
+    this.player = this.physics.add.sprite(PLAYER_START.x, PLAYER_START.y, avatarTextureKey(this.outfit));
+    this.player.setOrigin(0.5, 1).setScale(AVATAR_SCALE).setDepth(PLAYER_DEPTH).setCollideWorldBounds(true);
     (this.player.body as Phaser.Physics.Arcade.Body)
-      .setSize(width, PLAYER_FEET_HEIGHT, false)
-      .setOffset(0, height - PLAYER_FEET_HEIGHT)
+      .setSize(AVATAR_FEET.width, AVATAR_FEET.height, false)
+      .setOffset(AVATAR_FEET.x, AVATAR_FEET.y)
       .updateFromGameObject();
+    this.player.anims.play(animationKey(this.outfit, this.facing, false));
     this.physics.add.collider(this.player, this.obstacles);
 
     this.keys = this.input.keyboard!.addKeys({
@@ -148,17 +171,6 @@ export class RueClerScene extends Phaser.Scene {
       s: 'S',
       d: 'D',
     }) as typeof this.keys;
-  }
-
-  /** Rounded rectangle with a soft outline, replaced by the pixel avatar in US06. */
-  private drawPlaceholderTexture(key: string, fill: keyof typeof theme, outlineColor: keyof typeof theme): void {
-    const { width, height } = PLAYER_SIZE;
-    const outline = 2;
-    const g = this.make.graphics({}, false);
-    g.fillStyle(c(outlineColor)).fillRoundedRect(0, 0, width, height, 8);
-    g.fillStyle(c(fill)).fillRoundedRect(outline, outline, width - outline * 2, height - outline * 2, 6);
-    g.generateTexture(key, width, height);
-    g.destroy();
   }
 
   private drawBackground(): void {

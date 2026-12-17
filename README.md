@@ -117,7 +117,7 @@ Colonnes du tableau : Backlog, To do, In progress, In review, Done.
 | --- | --- | --- | --- |
 | Décor de la rue Cler | `src/app/game/rue-cler.scene.ts` | Dessiné par l'équipe (illustration générée par le code à partir de la palette) | CC0 1.0 |
 | Plan de la rue Cler (rues, collisions, porte du restaurant) | `public/maps/rue-cler.json` | Tracé simplifié par l'équipe d'après [OpenStreetMap](https://www.openstreetmap.org/copyright) | ODbL 1.0 — © OpenStreetMap contributors |
-| Avatars et tenues | `public/assets/sprites` | Dessinés par l'équipe | CC0 1.0 |
+| Avatars et tenues (pixel art doux) | `public/assets/sprites` | Dessinés par l'équipe avec `tools/generate_avatars.py` | CC0 1.0 |
 
 Toute image ajoutée qui vient d'ailleurs doit être libre de droits et inscrite dans ce tableau.
 

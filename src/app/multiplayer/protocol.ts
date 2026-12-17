@@ -1,9 +1,14 @@
+import type { Direction } from '../avatar/animation';
+
 /** What each player regularly sends to the others. */
 export interface PlayerState {
   id: string;
   pseudo: string;
   x: number;
   y: number;
+  /** Direction the avatar faces, to play the right animation. */
+  direction: Direction;
+  moving: boolean;
   /** Time the player joined the map (ms), to break ties. */
   joinedAt: number;
 }
