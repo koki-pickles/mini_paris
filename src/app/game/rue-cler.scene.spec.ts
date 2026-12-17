@@ -73,6 +73,13 @@ describe('RueClerScene', () => {
     });
   });
 
+  it('should mark the restaurant with an icon above its door', () => {
+    const door = map().doors.find((d) => d.name === 'porte-restaurant')!;
+    expect(scene.restaurantIcon!.texture.key).toBe('icone-restaurant');
+    expect(Math.abs(scene.restaurantIcon!.x - (door.x + door.width / 2))).toBeLessThan(1);
+    expect(scene.restaurantIcon!.y).toBeLessThan(door.y);
+  });
+
   it('should create the restaurant door zone', () => {
     const door = map().doors.find((d) => d.name === 'porte-restaurant')!;
     const body = scene.restaurantDoor!.body as Phaser.Physics.Arcade.StaticBody;
@@ -214,6 +221,18 @@ describe('RueClerScene', () => {
       scene.update();
       expect(scene.playerTag.x).toBe(700);
       expect(scene.playerTag.y).toBeLessThan(500 - AVATAR_HEIGHT);
+    });
+
+    it('should show the red heart only next to my match', () => {
+      const kenza: PlayerState = { ...cyrine, id: 'k', pseudo: 'Kenza' };
+      scene.syncRemotePlayers([cyrine, kenza], 'c');
+      expect(scene.remoteSprites.get('c')!.heart.visible).toBe(true);
+      expect(scene.remoteSprites.get('k')!.heart.visible).toBe(false);
+      const { heart, label } = scene.remoteSprites.get('c')!;
+      expect(heart.x).toBeGreaterThan(label.x);
+
+      scene.syncRemotePlayers([cyrine, kenza], null);
+      expect(scene.remoteSprites.get('c')!.heart.visible).toBe(false);
     });
 
     it('should remove a player who left', () => {
