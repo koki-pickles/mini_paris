@@ -4,6 +4,8 @@ import type { Direction } from '../avatar/animation';
 export interface PlayerState {
   id: string;
   pseudo: string;
+  /** Outfit id (see avatar/outfits.ts). */
+  outfit: string;
   x: number;
   y: number;
   /** Direction the avatar faces, to play the right animation. */
