@@ -5,6 +5,7 @@ const state: PlayerState = {
   id: 'c',
   pseudo: 'Cyrine',
   outfit: 'impermeable',
+  interests: ['Cuisine', 'Sport', 'Musique'],
   x: 600,
   y: 500,
   direction: 'left',

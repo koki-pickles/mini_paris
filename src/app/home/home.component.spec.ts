@@ -90,7 +90,7 @@ describe('HomeComponent', () => {
     expect(button().disabled).toBe(false);
   });
 
-  it('should save the pseudo and go to /jeu when Jouer is clicked', () => {
+  it('should save the pseudo and go to the interests screen when Jouer is clicked', () => {
     setup();
     const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
     type('Amelie-75');
@@ -98,7 +98,7 @@ describe('HomeComponent', () => {
     button().click();
 
     expect(TestBed.inject(PlayerService).getPseudo()).toBe('Amelie-75');
-    expect(navigate).toHaveBeenCalledWith(['/jeu']);
+    expect(navigate).toHaveBeenCalledWith(['/interets']);
   });
 
   it('should not save or navigate when the pseudo is invalid', () => {

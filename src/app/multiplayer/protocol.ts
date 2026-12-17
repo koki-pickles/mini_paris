@@ -6,6 +6,8 @@ export interface PlayerState {
   pseudo: string;
   /** Outfit id (see avatar/outfits.ts). */
   outfit: string;
+  /** The 3 interests the player picked. */
+  interests: string[];
   x: number;
   y: number;
   /** Direction the avatar faces, to play the right animation. */

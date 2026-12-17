@@ -49,6 +49,6 @@ export class HomeComponent {
   play(): void {
     if (this.pseudo.invalid) return;
     this.playerService.setPseudo(this.pseudo.value);
-    this.router.navigate(['/jeu']);
+    this.router.navigate(['/interets']);
   }
 }
