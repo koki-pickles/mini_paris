@@ -13,6 +13,10 @@ export interface PlayerState {
   /** Direction the avatar faces, to play the right animation. */
   direction: Direction;
   moving: boolean;
+  /** Whether the player stands in the restaurant door zone. */
+  atDoor: boolean;
+  /** Id of the player they are matched with, or null. */
+  matchId: string | null;
   /** Time the player joined the map (ms), to break ties. */
   joinedAt: number;
 }
