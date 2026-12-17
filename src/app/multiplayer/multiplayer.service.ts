@@ -11,7 +11,7 @@ export const TIMEOUT_MS = 4000;
 /** How often heartbeats and timeouts are checked. */
 const TICK_MS = 500;
 
-export type PositionUpdate = Partial<Pick<PlayerState, 'x' | 'y'>>;
+export type PositionUpdate = Partial<Pick<PlayerState, 'x' | 'y' | 'direction' | 'moving'>>;
 
 @Injectable({ providedIn: 'root' })
 export class MultiplayerService implements OnDestroy {

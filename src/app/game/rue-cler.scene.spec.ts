@@ -3,11 +3,12 @@ import { TestBed } from '@angular/core/testing';
 import * as Phaser from 'phaser';
 import rueCler from '../../../public/maps/rue-cler.json';
 import { TiledMap } from '../map/map.model';
+import { PlayerState } from '../multiplayer/protocol';
 import { MapService } from '../map/map.service';
 import {
   BACKGROUND_TEXTURE,
   PLAYER_DEPTH,
-  PLAYER_SIZE,
+  AVATAR_HEIGHT,
   PLAYER_START,
   RueClerScene,
 } from './rue-cler.scene';
@@ -105,17 +106,14 @@ describe('RueClerScene', () => {
 
     it('should start on Rue Cler in front of the restaurant, drawn above the background', () => {
       expect([scene.player.x, scene.player.y]).toEqual([PLAYER_START.x, PLAYER_START.y]);
-      expect(scene.player.texture.key).not.toBe(BACKGROUND_TEXTURE);
-      expect([scene.player.width, scene.player.height]).toEqual([
-        PLAYER_SIZE.width,
-        PLAYER_SIZE.height,
-      ]);
+      expect(scene.player.texture.key).toBe('avatar-mariniere');
+      expect(scene.player.displayHeight).toBe(AVATAR_HEIGHT);
       expect(scene.player.depth).toBe(PLAYER_DEPTH);
     });
 
     it('should collide with its feet only', () => {
-      expect(body().height).toBeLessThan(PLAYER_SIZE.height);
-      expect(body().bottom).toBeCloseTo(PLAYER_START.y);
+      expect(body().height).toBeLessThan(AVATAR_HEIGHT / 4);
+      expect(Math.abs(body().bottom - PLAYER_START.y)).toBeLessThanOrEqual(2);
     });
 
     it('should move with the arrow keys and with ZQSD', () => {
@@ -126,6 +124,21 @@ describe('RueClerScene', () => {
       hold('Q');
       run(1);
       expect(body().velocity.x).toBeLessThan(0);
+    });
+
+    it('should play the walking animation of its direction, then the still pose', () => {
+      hold('LEFT');
+      run(3);
+      expect(scene.player.anims.currentAnim?.key).toBe('mariniere-walk-left');
+      expect(scene.player.anims.isPlaying).toBe(true);
+      scene.input.keyboard!.addKey('LEFT').isDown = false;
+      run(1);
+      expect(scene.player.anims.currentAnim?.key).toBe('mariniere-idle-left');
+    });
+
+    it('should keep the pixel art sharp while the background stays smooth', () => {
+      expect(scene.textures.get('avatar-mariniere').source[0].scaleMode).toBe(Phaser.Textures.FilterMode.NEAREST);
+      expect(scene.textures.get(BACKGROUND_TEXTURE).source[0].scaleMode).toBe(Phaser.Textures.FilterMode.LINEAR);
     });
 
     it('should stop when the keys are released', () => {
@@ -170,13 +183,13 @@ describe('RueClerScene', () => {
   });
 
   describe('remote players', () => {
-    const cyrine = { id: 'c', pseudo: 'Cyrine', x: 600, y: 500, joinedAt: 0 };
+    const cyrine: PlayerState = { id: 'c', pseudo: 'Cyrine', x: 600, y: 500, joinedAt: 0, direction: 'down', moving: false };
 
     it('should show a remote player with their pseudo', () => {
       scene.syncRemotePlayers([cyrine]);
       const sprite = scene.remoteSprites.get('c')!;
       expect(sprite.label.text).toBe('Cyrine');
-      expect(sprite.label.y).toBeLessThan(sprite.avatar.y - PLAYER_SIZE.height);
+      expect(sprite.label.y).toBeLessThanOrEqual(sprite.avatar.y - AVATAR_HEIGHT);
     });
 
     it('should glide a remote player towards their new position', () => {
