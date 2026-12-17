@@ -11,6 +11,7 @@ import {
   loadAvatarSheet,
 } from '../avatar/avatar-sprites';
 import { DEFAULT_OUTFIT, OUTFITS } from '../avatar/outfits';
+import { nameTagPosition, toRemoteAvatar } from '../avatar/remote-avatar';
 import { PlayerState } from '../multiplayer/protocol';
 import { DirectionKeys, computeVelocity } from '../player/movement';
 import { theme, toPhaserColor } from '../theme/palette';
@@ -25,6 +26,8 @@ export const PLAYER_START = { x: 934, y: 480 } as const;
 export const PLAYER_DEPTH = 10;
 /** Share of the remaining distance a remote player covers each frame, to smooth out the 10 updates per second. */
 export const REMOTE_SMOOTHING = 0.3;
+/** Name tags stay readable above every avatar. */
+export const NAME_TAG_DEPTH = PLAYER_DEPTH + 5;
 
 /** A remote player on screen. */
 export interface RemoteSprite {
@@ -48,6 +51,8 @@ export class RueClerScene extends Phaser.Scene {
 
   /** The local player, moved with the arrow keys or ZQSD. */
   player!: Phaser.Physics.Arcade.Sprite;
+  /** The local player's pseudo, above their head. */
+  playerTag!: Phaser.GameObjects.Text;
   /** The local player's outfit. */
   readonly outfit: string;
   /** Direction the local player faces. */
@@ -85,6 +90,7 @@ export class RueClerScene extends Phaser.Scene {
     const velocity = computeVelocity(this.heldDirections());
     this.player.setVelocity(velocity.x, velocity.y);
     const moving = velocity.x !== 0 || velocity.y !== 0;
+    this.placeNameTag(this.playerTag, this.player);
     this.facing = facingDirection(velocity, this.facing);
     this.player.anims.play(animationKey(this.outfit, this.facing, moving), true);
     if (!this.session) return;
@@ -99,17 +105,19 @@ export class RueClerScene extends Phaser.Scene {
 
   /** Adds, moves and removes remote players to match the latest list. */
   syncRemotePlayers(players: readonly PlayerState[]): void {
-    const ids = new Set(players.map((p) => p.id));
+    const avatars = players.map(toRemoteAvatar);
+    const ids = new Set(avatars.map((p) => p.id));
     for (const [id, sprite] of this.remoteSprites) {
       if (ids.has(id)) continue;
       sprite.avatar.destroy();
       sprite.label.destroy();
       this.remoteSprites.delete(id);
     }
-    for (const p of players) {
+    for (const p of avatars) {
       let sprite = this.remoteSprites.get(p.id);
       if (!sprite) {
-        sprite = this.createRemoteSprite(p);
+        sprite = { avatar: this.add.sprite(p.x, p.y, avatarTextureKey(p.outfit)), label: this.nameTag(p.pseudo) };
+        sprite.avatar.setOrigin(0.5, 1).setScale(AVATAR_SCALE).setDepth(PLAYER_DEPTH);
         this.remoteSprites.set(p.id, sprite);
       }
       const { avatar, label } = sprite;
@@ -117,27 +125,30 @@ export class RueClerScene extends Phaser.Scene {
         Phaser.Math.Linear(avatar.x, p.x, REMOTE_SMOOTHING),
         Phaser.Math.Linear(avatar.y, p.y, REMOTE_SMOOTHING),
       );
-      avatar.anims.play(animationKey(this.outfit, p.direction, p.moving), true);
-      label.setText(p.pseudo).setPosition(avatar.x, avatar.y - AVATAR_HEIGHT);
+      avatar.anims.play(animationKey(p.outfit, p.direction, p.moving), true);
+      label.setText(p.pseudo);
+      this.placeNameTag(label, avatar);
     }
   }
 
-  private createRemoteSprite(p: PlayerState): RemoteSprite {
-    const avatar = this.add
-      .sprite(p.x, p.y, avatarTextureKey(this.outfit))
-      .setOrigin(0.5, 1)
-      .setScale(AVATAR_SCALE)
-      .setDepth(PLAYER_DEPTH);
-    const label = this.add
-      .text(p.x, p.y, p.pseudo, {
+  /** Pseudo in a navy tag, drawn above every avatar and the background. */
+  private nameTag(pseudo: string): Phaser.GameObjects.Text {
+    return this.add
+      .text(0, 0, pseudo, {
         fontFamily: FONT,
         fontSize: '12px',
         fontStyle: 'bold',
-        color: theme.nameTag,
+        color: theme.nameTagText,
+        backgroundColor: theme.nameTag,
+        padding: { x: 5, y: 2 },
       })
       .setOrigin(0.5, 1)
-      .setDepth(PLAYER_DEPTH + 2);
-    return { avatar, label };
+      .setDepth(NAME_TAG_DEPTH);
+  }
+
+  private placeNameTag(tag: Phaser.GameObjects.Text, avatar: Phaser.GameObjects.Sprite): void {
+    const { x, y } = nameTagPosition(avatar.x, avatar.y, AVATAR_HEIGHT);
+    tag.setPosition(Math.round(x), Math.round(y));
   }
 
   /** Arrow keys or ZQSD (AZERTY keyboards). */
@@ -161,6 +172,8 @@ export class RueClerScene extends Phaser.Scene {
       .updateFromGameObject();
     this.player.anims.play(animationKey(this.outfit, this.facing, false));
     this.physics.add.collider(this.player, this.obstacles);
+    this.playerTag = this.nameTag(this.session?.pseudo ?? '');
+    this.placeNameTag(this.playerTag, this.player);
 
     this.keys = this.input.keyboard!.addKeys({
       up: 'UP',

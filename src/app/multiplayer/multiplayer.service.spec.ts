@@ -4,8 +4,8 @@ import { HEARTBEAT_INTERVAL_MS, MultiplayerService, SEND_INTERVAL_MS, TIMEOUT_MS
 import { PlayerState } from './protocol';
 import { REALTIME_TRANSPORT } from './transport.token';
 
-const me: PlayerState = { id: 'moi', pseudo: 'koki', x: 100, y: 480, joinedAt: 1, direction: 'down', moving: false };
-const other: PlayerState = { id: 'autre', pseudo: 'Cyrine', x: 300, y: 500, joinedAt: 2, direction: 'down', moving: false };
+const me: PlayerState = { id: 'moi', pseudo: 'koki', outfit: 'mariniere', x: 100, y: 480, joinedAt: 1, direction: 'down', moving: false };
+const other: PlayerState = { id: 'autre', pseudo: 'Cyrine', outfit: 'impermeable', x: 300, y: 500, joinedAt: 2, direction: 'down', moving: false };
 
 describe('MultiplayerService', () => {
   let service: MultiplayerService;

@@ -66,6 +66,7 @@ export class GameComponent implements AfterViewInit, OnDestroy {
     await this.multiplayer.join({
       id: crypto.randomUUID(),
       pseudo,
+      outfit: this.avatarService.outfit(),
       x: PLAYER_START.x,
       y: PLAYER_START.y,
       direction: 'down',

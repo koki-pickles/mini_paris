@@ -183,7 +183,7 @@ describe('RueClerScene', () => {
   });
 
   describe('remote players', () => {
-    const cyrine: PlayerState = { id: 'c', pseudo: 'Cyrine', x: 600, y: 500, joinedAt: 0, direction: 'down', moving: false };
+    const cyrine: PlayerState = { id: 'c', pseudo: 'Cyrine', outfit: 'impermeable', x: 600, y: 500, joinedAt: 0, direction: 'down', moving: false };
 
     it('should show a remote player with their pseudo', () => {
       scene.syncRemotePlayers([cyrine]);
@@ -200,6 +200,20 @@ describe('RueClerScene', () => {
       expect(avatar.x).toBeLessThan(700);
       for (let i = 0; i < 60; i++) scene.syncRemotePlayers([{ ...cyrine, x: 700 }]);
       expect(avatar.x).toBeCloseTo(700);
+    });
+
+    it('should draw each remote player in their own outfit', () => {
+      scene.syncRemotePlayers([cyrine, { ...cyrine, id: 'k', pseudo: 'Kenza', outfit: 'pyjama' }]);
+      expect(scene.remoteSprites.get('c')!.avatar.texture.key).toBe('avatar-impermeable');
+      expect(scene.remoteSprites.get('k')!.avatar.texture.key).toBe('avatar-mariniere');
+    });
+
+    it('should show the local pseudo in a tag that follows the player', () => {
+      expect(scene.playerTag.depth).toBeGreaterThan(scene.player.depth);
+      scene.player.setPosition(700, 500);
+      scene.update();
+      expect(scene.playerTag.x).toBe(700);
+      expect(scene.playerTag.y).toBeLessThan(500 - AVATAR_HEIGHT);
     });
 
     it('should remove a player who left', () => {
