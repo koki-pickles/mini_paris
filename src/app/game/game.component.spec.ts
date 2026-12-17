@@ -134,4 +134,32 @@ describe('GameComponent', () => {
     expect(navigate).toHaveBeenCalledWith(['/interets']);
     expect(gameFactory).not.toHaveBeenCalled();
   });
+
+  it('should say it is waiting while alone, then show the match', async () => {
+    const fixture = TestBed.createComponent(GameComponent);
+    fixture.detectChanges();
+    resolveMap(map);
+    await settle();
+    fixture.detectChanges();
+    const match = () => fixture.nativeElement.querySelector('.match').textContent.trim();
+    expect(match()).toBe("En attente d'un autre joueur");
+
+    transport.deliver({
+      type: 'state',
+      player: {
+        id: 'c',
+        pseudo: 'Cyrine',
+        outfit: 'impermeable',
+        interests: ['Cuisine', 'Sport', 'Art'],
+        x: 0,
+        y: 0,
+        direction: 'down',
+        moving: false,
+        joinedAt: 2,
+      },
+    });
+    fixture.detectChanges();
+    expect(match()).toBe('Ton match : Cyrine');
+    fixture.destroy();
+  });
 });
