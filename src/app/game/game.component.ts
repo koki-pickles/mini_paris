@@ -1,8 +1,9 @@
-import { AfterViewInit, Component, ElementRef, OnDestroy, inject, viewChild } from '@angular/core';
+import { AfterViewInit, Component, ElementRef, OnDestroy, inject, signal, viewChild } from '@angular/core';
 import { Router } from '@angular/router';
 import * as Phaser from 'phaser';
 import { AvatarService } from '../avatar/avatar.service';
 import { InterestsService } from '../dating/interests.service';
+import { MatchAnnouncementComponent } from '../dating/match-announcement.component';
 import { MatchService } from '../dating/match.service';
 import { MapService } from '../map/map.service';
 import { MultiplayerService } from '../multiplayer/multiplayer.service';
@@ -14,6 +15,7 @@ import { PLAYER_START, RueClerScene } from './rue-cler.scene';
 
 @Component({
   selector: 'app-game',
+  imports: [MatchAnnouncementComponent],
   template: `
     <div #gameContainer class="game-container"></div>
     @if (multiplayer.connected()) {
@@ -22,6 +24,15 @@ import { PLAYER_START, RueClerScene } from './rue-cler.scene';
       </p>
       @if (matchService.match(); as match) {
         <p class="match" role="status">Ton match : {{ match.pseudo }}</p>
+        @if (match.id !== announcedMatchId()) {
+          <div class="overlay">
+            <app-match-announcement
+              [pseudo]="match.pseudo"
+              [sharedInterests]="matchService.sharedInterests()"
+              (closed)="announcedMatchId.set(match.id)"
+            />
+          </div>
+        }
       } @else {
         <p class="match" role="status">En attente d'un autre joueur</p>
       }
@@ -49,6 +60,13 @@ import { PLAYER_START, RueClerScene } from './rue-cler.scene';
       font-size: 0.8rem;
       letter-spacing: 0.05em;
     }
+    .overlay {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      background: color-mix(in srgb, var(--color-border) 35%, transparent);
+    }
     .match {
       top: auto;
       bottom: 0.5rem;
@@ -68,6 +86,8 @@ export class GameComponent implements AfterViewInit, OnDestroy {
   private readonly interestsService = inject(InterestsService);
   protected readonly multiplayer = inject(MultiplayerService);
   protected readonly matchService = inject(MatchService);
+  /** The match whose announcement was already closed. */
+  protected readonly announcedMatchId = signal<string | null>(null);
   private game?: Phaser.Game;
   private destroyed = false;
 
@@ -102,6 +122,7 @@ export class GameComponent implements AfterViewInit, OnDestroy {
       outfit: this.avatarService.outfit(),
       sendPosition: (position) => this.multiplayer.sendPosition(position),
       remotePlayers: () => this.multiplayer.remotePlayers(),
+      matchId: () => this.matchService.match()?.id ?? null,
     };
     this.game = this.createGame({
       type: Phaser.AUTO,

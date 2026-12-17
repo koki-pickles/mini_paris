@@ -160,6 +160,13 @@ describe('GameComponent', () => {
     });
     fixture.detectChanges();
     expect(match()).toBe('Ton match : Cyrine');
+
+    const announcement = () => fixture.nativeElement.querySelector('app-match-announcement');
+    expect(announcement().textContent).toContain('Cyrine');
+    expect(announcement().textContent).toContain('Cuisine');
+    announcement().querySelector('button').click();
+    fixture.detectChanges();
+    expect(announcement()).toBeNull();
     fixture.destroy();
   });
 });

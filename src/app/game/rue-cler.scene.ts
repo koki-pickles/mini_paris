@@ -18,6 +18,8 @@ import { theme, toPhaserColor } from '../theme/palette';
 import { GameSession } from './game-session';
 
 export const BACKGROUND_TEXTURE = 'rue-cler-fond';
+export const HEART_TEXTURE = 'coeur';
+export const RESTAURANT_ICON_TEXTURE = 'icone-restaurant';
 /** Height of an avatar on screen, used to place the name above the head. */
 export const AVATAR_HEIGHT = AVATAR_FRAME * AVATAR_SCALE;
 /** Where the player appears: on Rue Cler, in front of the restaurant. */
@@ -33,6 +35,8 @@ export const NAME_TAG_DEPTH = PLAYER_DEPTH + 5;
 export interface RemoteSprite {
   avatar: Phaser.GameObjects.Sprite;
   label: Phaser.GameObjects.Text;
+  /** Red heart next to the name tag, shown only on my match. */
+  heart: Phaser.GameObjects.Image;
 }
 
 const FONT = 'Georgia, "Times New Roman", serif';
@@ -46,6 +50,8 @@ const c = (name: keyof typeof theme) => toPhaserColor(theme[name]);
 export class RueClerScene extends Phaser.Scene {
   /** Invisible static bodies the player will collide with (buildings, walls, Seine). */
   readonly obstacles: Phaser.GameObjects.Zone[] = [];
+  /** Icon that shows where the date takes place. */
+  restaurantIcon?: Phaser.GameObjects.Image;
   /** Invisible zone in front of the restaurant door. */
   restaurantDoor?: Phaser.GameObjects.Zone;
 
@@ -80,6 +86,8 @@ export class RueClerScene extends Phaser.Scene {
   create(): void {
     this.drawBackground();
     this.createZones();
+    this.drawMarkerTextures();
+    this.addRestaurantIcon();
     this.createPlayer();
     this.physics.world.setBounds(0, 0, this.map.width, this.map.height);
     this.cameras.main.setBounds(0, 0, this.map.width, this.map.height);
@@ -100,27 +108,32 @@ export class RueClerScene extends Phaser.Scene {
       direction: this.facing,
       moving,
     });
-    this.syncRemotePlayers(this.session.remotePlayers());
+    this.syncRemotePlayers(this.session.remotePlayers(), this.session.matchId());
   }
 
   /** Adds, moves and removes remote players to match the latest list. */
-  syncRemotePlayers(players: readonly PlayerState[]): void {
+  syncRemotePlayers(players: readonly PlayerState[], matchId: string | null = null): void {
     const avatars = players.map(toRemoteAvatar);
     const ids = new Set(avatars.map((p) => p.id));
     for (const [id, sprite] of this.remoteSprites) {
       if (ids.has(id)) continue;
       sprite.avatar.destroy();
       sprite.label.destroy();
+      sprite.heart.destroy();
       this.remoteSprites.delete(id);
     }
     for (const p of avatars) {
       let sprite = this.remoteSprites.get(p.id);
       if (!sprite) {
-        sprite = { avatar: this.add.sprite(p.x, p.y, avatarTextureKey(p.outfit)), label: this.nameTag(p.pseudo) };
+        sprite = {
+          avatar: this.add.sprite(p.x, p.y, avatarTextureKey(p.outfit)),
+          label: this.nameTag(p.pseudo),
+          heart: this.add.image(0, 0, HEART_TEXTURE).setOrigin(0, 1).setDepth(NAME_TAG_DEPTH),
+        };
         sprite.avatar.setOrigin(0.5, 1).setScale(AVATAR_SCALE).setDepth(PLAYER_DEPTH);
         this.remoteSprites.set(p.id, sprite);
       }
-      const { avatar, label } = sprite;
+      const { avatar, label, heart } = sprite;
       avatar.setPosition(
         Phaser.Math.Linear(avatar.x, p.x, REMOTE_SMOOTHING),
         Phaser.Math.Linear(avatar.y, p.y, REMOTE_SMOOTHING),
@@ -128,6 +141,7 @@ export class RueClerScene extends Phaser.Scene {
       avatar.anims.play(animationKey(p.outfit, p.direction, p.moving), true);
       label.setText(p.pseudo);
       this.placeNameTag(label, avatar);
+      heart.setVisible(p.id === matchId).setPosition(label.x + label.width / 2 + 3, label.y);
     }
   }
 
@@ -185,6 +199,40 @@ export class RueClerScene extends Phaser.Scene {
       s: 'S',
       d: 'D',
     }) as typeof this.keys;
+  }
+
+  /** Heart for my match and the restaurant icon, drawn from the palette. */
+  private drawMarkerTextures(): void {
+    if (!this.textures.exists(HEART_TEXTURE)) {
+      const g = this.make.graphics({}, false);
+      g.fillStyle(c('heart'));
+      g.fillCircle(5, 5, 5).fillCircle(13, 5, 5);
+      g.fillTriangle(0.5, 7, 17.5, 7, 9, 17);
+      g.generateTexture(HEART_TEXTURE, 18, 18);
+      g.destroy();
+    }
+    if (!this.textures.exists(RESTAURANT_ICON_TEXTURE)) {
+      const g = this.make.graphics({}, false);
+      g.fillStyle(c('nameTag')).fillCircle(16, 16, 16);
+      g.fillStyle(c('heart')).fillCircle(16, 16, 13);
+      g.fillStyle(c('nameTagText'));
+      // Fork
+      g.fillRect(10, 8, 2, 7).fillRect(13, 8, 2, 7).fillRect(10, 14, 5, 2).fillRect(11.5, 15, 2, 10);
+      // Knife
+      g.fillRect(19, 8, 3, 9).fillRect(19.5, 16, 2, 9);
+      g.generateTexture(RESTAURANT_ICON_TEXTURE, 32, 32);
+      g.destroy();
+    }
+  }
+
+  /** Icon above the restaurant door, gently bobbing so the meeting place is easy to find. */
+  private addRestaurantIcon(): void {
+    const door = this.map.doors.find((d) => d.name === RESTAURANT_DOOR);
+    if (!door) return;
+    this.restaurantIcon = this.add
+      .image(door.x + door.width / 2, door.y - 84, RESTAURANT_ICON_TEXTURE)
+      .setDepth(PLAYER_DEPTH - 1);
+    this.tweens.add({ targets: this.restaurantIcon, y: '-=4', duration: 700, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
   }
 
   private drawBackground(): void {

@@ -10,4 +10,6 @@ export interface GameSession {
   sendPosition(position: PositionUpdate): void;
   /** The other players currently on the map. */
   remotePlayers(): readonly PlayerState[];
+  /** Id of my match, or null while I have none. */
+  matchId(): string | null;
 }
