@@ -3,6 +3,7 @@ import { Router } from '@angular/router';
 import * as Phaser from 'phaser';
 import { AvatarService } from '../avatar/avatar.service';
 import { InterestsService } from '../dating/interests.service';
+import { MatchService } from '../dating/match.service';
 import { MapService } from '../map/map.service';
 import { MultiplayerService } from '../multiplayer/multiplayer.service';
 import { PlayerService } from '../player/player.service';
@@ -19,6 +20,11 @@ import { PLAYER_START, RueClerScene } from './rue-cler.scene';
       <p class="status">
         Mode {{ multiplayer.mode() }} · {{ multiplayer.remotePlayers().length + 1 }} joueur(s) sur la carte
       </p>
+      @if (matchService.match(); as match) {
+        <p class="match" role="status">Ton match : {{ match.pseudo }}</p>
+      } @else {
+        <p class="match" role="status">En attente d'un autre joueur</p>
+      }
     }
   `,
   styles: `
@@ -31,7 +37,8 @@ import { PLAYER_START, RueClerScene } from './rue-cler.scene';
       aspect-ratio: 16 / 9;
       max-height: 100vh;
     }
-    .status {
+    .status,
+    .match {
       position: absolute;
       top: 0.5rem;
       left: 0.5rem;
@@ -41,6 +48,13 @@ import { PLAYER_START, RueClerScene } from './rue-cler.scene';
       color: var(--color-name-tag-text);
       font-size: 0.8rem;
       letter-spacing: 0.05em;
+    }
+    .match {
+      top: auto;
+      bottom: 0.5rem;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 0.95rem;
     }
   `,
 })
@@ -53,6 +67,7 @@ export class GameComponent implements AfterViewInit, OnDestroy {
   private readonly avatarService = inject(AvatarService);
   private readonly interestsService = inject(InterestsService);
   protected readonly multiplayer = inject(MultiplayerService);
+  protected readonly matchService = inject(MatchService);
   private game?: Phaser.Game;
   private destroyed = false;
 
