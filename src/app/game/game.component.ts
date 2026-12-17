@@ -1,6 +1,7 @@
 import { AfterViewInit, Component, ElementRef, OnDestroy, inject, viewChild } from '@angular/core';
 import { Router } from '@angular/router';
 import * as Phaser from 'phaser';
+import { AvatarService } from '../avatar/avatar.service';
 import { MapService } from '../map/map.service';
 import { MultiplayerService } from '../multiplayer/multiplayer.service';
 import { PlayerService } from '../player/player.service';
@@ -48,6 +49,7 @@ export class GameComponent implements AfterViewInit, OnDestroy {
   private readonly mapService = inject(MapService);
   private readonly playerService = inject(PlayerService);
   private readonly router = inject(Router);
+  private readonly avatarService = inject(AvatarService);
   protected readonly multiplayer = inject(MultiplayerService);
   private game?: Phaser.Game;
   private destroyed = false;
@@ -74,6 +76,7 @@ export class GameComponent implements AfterViewInit, OnDestroy {
 
     const session: GameSession = {
       pseudo,
+      outfit: this.avatarService.outfit(),
       sendPosition: (position) => this.multiplayer.sendPosition(position),
       remotePlayers: () => this.multiplayer.remotePlayers(),
     };

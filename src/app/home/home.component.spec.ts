@@ -111,4 +111,24 @@ describe('HomeComponent', () => {
     expect(localStorage.getItem(PSEUDO_STORAGE_KEY)).toBeNull();
     expect(navigate).not.toHaveBeenCalled();
   });
+
+  describe('outfit', () => {
+    const radios = () => [...el.querySelectorAll<HTMLInputElement>('input[name="outfit"]')];
+
+    it('should offer the 2 outfits with a preview, the marinière selected by default', () => {
+      setup();
+      expect(radios().map((r) => r.value)).toEqual(['mariniere', 'impermeable']);
+      expect(radios()[0].checked).toBe(true);
+      const previews = [...el.querySelectorAll<HTMLElement>('.preview')];
+      expect(previews[1].style.backgroundImage).toContain('assets/sprites/avatar-impermeable.png');
+    });
+
+    it('should save the chosen outfit', () => {
+      setup();
+      radios()[1].click();
+      fixture.detectChanges();
+      expect(localStorage.getItem('mini-paris.tenue')).toBe('impermeable');
+      expect(radios()[1].checked).toBe(true);
+    });
+  });
 });

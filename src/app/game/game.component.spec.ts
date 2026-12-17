@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import * as Phaser from 'phaser';
 import { provideRouter, Router } from '@angular/router';
+import { AvatarService } from '../avatar/avatar.service';
 import { GameMap } from '../map/map.model';
 import { FakeTransport } from '../multiplayer/fake-transport';
 import { REALTIME_TRANSPORT } from '../multiplayer/transport.token';
@@ -108,5 +109,16 @@ describe('GameComponent', () => {
     await settle();
     expect(navigate).toHaveBeenCalledWith(['/']);
     expect(gameFactory).not.toHaveBeenCalled();
+  });
+
+  it('should dress the player in the chosen outfit', async () => {
+    localStorage.setItem('mini-paris.tenue', 'impermeable');
+    TestBed.inject(AvatarService).setOutfit('impermeable');
+    const fixture = TestBed.createComponent(GameComponent);
+    fixture.detectChanges();
+    resolveMap(map);
+    await settle();
+    const scene = (gameFactory.mock.calls[0][0] as Phaser.Types.Core.GameConfig).scene as RueClerScene[];
+    expect(scene[0].outfit).toBe('impermeable');
   });
 });

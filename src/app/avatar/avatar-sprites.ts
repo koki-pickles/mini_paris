@@ -1,9 +1,6 @@
 import * as Phaser from 'phaser';
 import { DIRECTIONS, animationKey } from './animation';
 
-/** Outfit used until the player picks one. */
-export const DEFAULT_OUTFIT = 'mariniere';
-
 /** Size of one frame of the sprite sheets, in pixels. */
 export const AVATAR_FRAME = 32;
 /** Columns of a sheet: the still pose, then 4 walking frames. */
