@@ -11,13 +11,13 @@ export const TIMEOUT_MS = 4000;
 /** How often heartbeats and timeouts are checked. */
 const TICK_MS = 500;
 
-export type PositionUpdate = Partial<Pick<PlayerState, 'x' | 'y' | 'direction' | 'moving'>>;
+export type PositionUpdate = Partial<Pick<PlayerState, 'x' | 'y' | 'direction' | 'moving' | 'atDoor' | 'matchId'>>;
 
 @Injectable({ providedIn: 'root' })
 export class MultiplayerService implements OnDestroy {
   private readonly createTransport = inject(REALTIME_TRANSPORT);
   private transport?: RealtimeTransport;
-  private me?: PlayerState;
+  private state?: PlayerState;
   private lastSent = 0;
   private readonly lastHeard = new Map<string, number>();
   private timer?: ReturnType<typeof setInterval>;
@@ -26,13 +26,17 @@ export class MultiplayerService implements OnDestroy {
   private readonly remotes = signal<ReadonlyMap<string, PlayerState>>(new Map());
   /** The other players on the map. */
   readonly remotePlayers = computed(() => [...this.remotes().values()]);
+  private readonly self = signal<PlayerState | null>(null);
+  /** My own state, refreshed when I join and when my door or match state changes. */
+  readonly me = this.self.asReadonly();
   readonly connected = signal(false);
   /** "Supabase" or "local". */
   readonly mode = signal('');
 
   async join(me: PlayerState): Promise<void> {
     this.leave();
-    this.me = { ...me };
+    this.state = { ...me };
+    this.self.set({ ...me });
     const transport = await this.createTransport();
     this.transport = transport;
     this.mode.set(transport.name);
@@ -43,24 +47,28 @@ export class MultiplayerService implements OnDestroy {
     window.addEventListener('pagehide', this.sayBye);
   }
 
-  /** Call every frame: sends the position if it changed, 10 times per second at most. */
+  /** Call every frame: sends the position (and door / match state) if it changed, 10 times per second at most. */
   sendPosition(update: PositionUpdate): void {
-    if (!this.me || !this.transport) return;
-    const me = this.me;
-    const changed = (Object.keys(update) as (keyof PositionUpdate)[]).some((k) => me[k] !== update[k]);
-    Object.assign(me, update);
+    if (!this.state || !this.transport) return;
+    const state = this.state;
+    const changedKeys = (Object.keys(update) as (keyof PositionUpdate)[]).filter((k) => state[k] !== update[k]);
+    const changed = changedKeys.length > 0;
+    Object.assign(state, update);
+    // Only door and match changes are watched by the UI: no need to notify it every frame.
+    if (changedKeys.some((k) => k === 'atDoor' || k === 'matchId')) this.self.set({ ...state });
     if (changed && Date.now() - this.lastSent >= SEND_INTERVAL_MS) this.broadcast();
   }
 
   leave(): void {
-    if (this.transport && this.me) {
-      this.transport.send({ type: 'bye', id: this.me.id });
+    if (this.transport && this.state) {
+      this.transport.send({ type: 'bye', id: this.state.id });
       this.transport.close();
     }
     clearInterval(this.timer);
     window.removeEventListener('pagehide', this.sayBye);
     this.transport = undefined;
-    this.me = undefined;
+    this.state = undefined;
+    this.self.set(null);
     this.lastHeard.clear();
     this.remotes.set(new Map());
     this.connected.set(false);
@@ -71,9 +79,9 @@ export class MultiplayerService implements OnDestroy {
   }
 
   private broadcast(): void {
-    if (!this.me || !this.transport) return;
+    if (!this.state || !this.transport) return;
     this.lastSent = Date.now();
-    this.transport.send({ type: 'state', player: { ...this.me } });
+    this.transport.send({ type: 'state', player: { ...this.state } });
   }
 
   private receive(message: Message): void {
@@ -82,7 +90,7 @@ export class MultiplayerService implements OnDestroy {
       return;
     }
     const player = message.player;
-    if (player.id === this.me?.id) return;
+    if (player.id === this.state?.id) return;
     const isNew = !this.remotes().has(player.id);
     this.lastHeard.set(player.id, Date.now());
     this.remotes.update((m) => new Map(m).set(player.id, player));

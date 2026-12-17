@@ -5,6 +5,8 @@ import { AvatarService } from '../avatar/avatar.service';
 import { InterestsService } from '../dating/interests.service';
 import { GameMap } from '../map/map.model';
 import { FakeTransport } from '../multiplayer/fake-transport';
+import { MultiplayerService } from '../multiplayer/multiplayer.service';
+import { PlayerState } from '../multiplayer/protocol';
 import { REALTIME_TRANSPORT } from '../multiplayer/transport.token';
 import { PlayerService } from '../player/player.service';
 import { MapService } from '../map/map.service';
@@ -155,6 +157,8 @@ describe('GameComponent', () => {
         y: 0,
         direction: 'down',
         moving: false,
+        atDoor: false,
+        matchId: null,
         joinedAt: 2,
       },
     });
@@ -167,6 +171,42 @@ describe('GameComponent', () => {
     announcement().querySelector('button').click();
     fixture.detectChanges();
     expect(announcement()).toBeNull();
+    fixture.destroy();
+  });
+
+  it('should wait for the match at the door, then start the date when both are there', async () => {
+    const fixture = TestBed.createComponent(GameComponent);
+    fixture.detectChanges();
+    resolveMap(map);
+    await settle();
+    const multiplayer = TestBed.inject(MultiplayerService);
+    const cyrine: PlayerState = {
+      id: 'c',
+      pseudo: 'Cyrine',
+      outfit: 'impermeable',
+      interests: ['Cuisine', 'Sport', 'Art'],
+      x: 0,
+      y: 0,
+      direction: 'down',
+      moving: false,
+      atDoor: false,
+      matchId: multiplayer.me()!.id,
+      joinedAt: 2,
+    };
+    const date = () => fixture.nativeElement.querySelector('.date')?.textContent.trim() ?? null;
+
+    transport.deliver({ type: 'state', player: cyrine });
+    fixture.detectChanges();
+    expect(multiplayer.me()!.matchId).toBe('c');
+    expect(date()).toBeNull();
+
+    multiplayer.sendPosition({ atDoor: true });
+    fixture.detectChanges();
+    expect(date()).toBe('En attente de ton match');
+
+    transport.deliver({ type: 'state', player: { ...cyrine, atDoor: true } });
+    fixture.detectChanges();
+    expect(date()).toBe('Le rendez-vous commence');
     fixture.destroy();
   });
 });

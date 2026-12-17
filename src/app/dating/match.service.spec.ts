@@ -6,7 +6,7 @@ import { REALTIME_TRANSPORT } from '../multiplayer/transport.token';
 import { InterestsService } from './interests.service';
 import { MatchService } from './match.service';
 
-const base = { outfit: 'mariniere', x: 0, y: 0, direction: 'down', moving: false } as const;
+const base = { outfit: 'mariniere', x: 0, y: 0, direction: 'down', moving: false, atDoor: false, matchId: null } as const;
 const me: PlayerState = { ...base, id: 'moi', pseudo: 'koki', interests: ['Cuisine', 'Voyage', 'Mode'], joinedAt: 1 };
 const cyrine: PlayerState = { ...base, id: 'c', pseudo: 'Cyrine', interests: ['Cuisine', 'Mode', 'Art'], joinedAt: 2 };
 const kenza: PlayerState = { ...base, id: 'k', pseudo: 'Kenza', interests: ['Sport', 'Voyage', 'Art'], joinedAt: 3 };

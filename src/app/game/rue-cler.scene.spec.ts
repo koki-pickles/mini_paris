@@ -181,6 +181,14 @@ describe('RueClerScene', () => {
       expect(body().right).toBeLessThanOrEqual(seine.left + 1);
     });
 
+    it('should know when its feet are in the restaurant door zone', () => {
+      expect(scene.isAtRestaurantDoor()).toBe(false);
+      const door = scene.restaurantDoor!.body as Phaser.Physics.Arcade.StaticBody;
+      scene.player.setPosition(door.center.x, door.bottom + 2);
+      body().updateFromGameObject();
+      expect(scene.isAtRestaurantDoor()).toBe(true);
+    });
+
     it('should be followed by the camera, which stays inside the map', () => {
       const camera = scene.cameras.main;
       const m = map();
@@ -190,7 +198,7 @@ describe('RueClerScene', () => {
   });
 
   describe('remote players', () => {
-    const cyrine: PlayerState = { id: 'c', pseudo: 'Cyrine', outfit: 'impermeable', interests: ['Cuisine', 'Sport', 'Musique'], x: 600, y: 500, joinedAt: 0, direction: 'down', moving: false };
+    const cyrine: PlayerState = { id: 'c', pseudo: 'Cyrine', outfit: 'impermeable', interests: ['Cuisine', 'Sport', 'Musique'], x: 600, y: 500, joinedAt: 0, direction: 'down', moving: false, atDoor: false, matchId: null };
 
     it('should show a remote player with their pseudo', () => {
       scene.syncRemotePlayers([cyrine]);

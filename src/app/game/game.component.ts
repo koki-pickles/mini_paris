@@ -1,7 +1,8 @@
-import { AfterViewInit, Component, ElementRef, OnDestroy, inject, signal, viewChild } from '@angular/core';
+import { AfterViewInit, Component, ElementRef, OnDestroy, computed, effect, inject, signal, viewChild } from '@angular/core';
 import { Router } from '@angular/router';
 import * as Phaser from 'phaser';
 import { AvatarService } from '../avatar/avatar.service';
+import { dateStatus } from '../dating/date';
 import { InterestsService } from '../dating/interests.service';
 import { MatchAnnouncementComponent } from '../dating/match-announcement.component';
 import { MatchService } from '../dating/match.service';
@@ -22,6 +23,14 @@ import { PLAYER_START, RueClerScene } from './rue-cler.scene';
       <p class="status">
         Mode {{ multiplayer.mode() }} · {{ multiplayer.remotePlayers().length + 1 }} joueur(s) sur la carte
       </p>
+      @switch (dateStatus()) {
+        @case ('waiting') {
+          <p class="date" role="status">En attente de ton match</p>
+        }
+        @case ('started') {
+          <p class="date started" role="status">Le rendez-vous commence</p>
+        }
+      }
       @if (matchService.match(); as match) {
         <p class="match" role="status">Ton match : {{ match.pseudo }}</p>
         @if (match.id !== announcedMatchId()) {
@@ -49,6 +58,7 @@ import { PLAYER_START, RueClerScene } from './rue-cler.scene';
       max-height: 100vh;
     }
     .status,
+    .date,
     .match {
       position: absolute;
       top: 0.5rem;
@@ -66,6 +76,16 @@ import { PLAYER_START, RueClerScene } from './rue-cler.scene';
       display: grid;
       place-items: center;
       background: color-mix(in srgb, var(--color-border) 35%, transparent);
+    }
+    .date {
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 1rem;
+    }
+    .date.started {
+      background: var(--color-accent);
+      color: var(--color-accent-text);
+      font-size: 1.2rem;
     }
     .match {
       top: auto;
@@ -89,6 +109,18 @@ export class GameComponent implements AfterViewInit, OnDestroy {
   /** The match whose announcement was already closed. */
   protected readonly announcedMatchId = signal<string | null>(null);
   private game?: Phaser.Game;
+
+  /** Where the date stands for me: nothing, waiting for my match at the door, or started. */
+  protected readonly dateStatus = computed(() => {
+    const me = this.multiplayer.me();
+    if (!me) return 'none';
+    return dateStatus(me, this.multiplayer.remotePlayers());
+  });
+
+  constructor() {
+    // Tell the others who my match is, so the date only starts when it's mutual.
+    effect(() => this.multiplayer.sendPosition({ matchId: this.matchService.match()?.id ?? null }));
+  }
   private destroyed = false;
 
   async ngAfterViewInit(): Promise<void> {
@@ -113,6 +145,8 @@ export class GameComponent implements AfterViewInit, OnDestroy {
       y: PLAYER_START.y,
       direction: 'down',
       moving: false,
+      atDoor: false,
+      matchId: null,
       joinedAt: Date.now(),
     });
     if (this.destroyed) return;

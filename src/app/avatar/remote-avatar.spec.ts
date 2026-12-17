@@ -10,6 +10,8 @@ const state: PlayerState = {
   y: 500,
   direction: 'left',
   moving: true,
+  atDoor: false,
+  matchId: null,
   joinedAt: 0,
 };
 

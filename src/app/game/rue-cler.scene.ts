@@ -107,6 +107,7 @@ export class RueClerScene extends Phaser.Scene {
       y: Math.round(this.player.y),
       direction: this.facing,
       moving,
+      atDoor: this.isAtRestaurantDoor(),
     });
     this.syncRemotePlayers(this.session.remotePlayers(), this.session.matchId());
   }
@@ -163,6 +164,17 @@ export class RueClerScene extends Phaser.Scene {
   private placeNameTag(tag: Phaser.GameObjects.Text, avatar: Phaser.GameObjects.Sprite): void {
     const { x, y } = nameTagPosition(avatar.x, avatar.y, AVATAR_HEIGHT);
     tag.setPosition(Math.round(x), Math.round(y));
+  }
+
+  /** Whether the local player's feet are in the restaurant door zone. */
+  isAtRestaurantDoor(): boolean {
+    const door = this.restaurantDoor?.body as Phaser.Physics.Arcade.StaticBody | undefined;
+    const feet = this.player.body as Phaser.Physics.Arcade.Body;
+    if (!door) return false;
+    return Phaser.Geom.Intersects.RectangleToRectangle(
+      new Phaser.Geom.Rectangle(feet.x, feet.y, feet.width, feet.height),
+      new Phaser.Geom.Rectangle(door.x, door.y, door.width, door.height),
+    );
   }
 
   /** Arrow keys or ZQSD (AZERTY keyboards). */

@@ -4,8 +4,8 @@ import { HEARTBEAT_INTERVAL_MS, MultiplayerService, SEND_INTERVAL_MS, TIMEOUT_MS
 import { PlayerState } from './protocol';
 import { REALTIME_TRANSPORT } from './transport.token';
 
-const me: PlayerState = { id: 'moi', pseudo: 'koki', outfit: 'mariniere', interests: ['Cuisine', 'Voyage', 'Mode'], x: 100, y: 480, joinedAt: 1, direction: 'down', moving: false };
-const other: PlayerState = { id: 'autre', pseudo: 'Cyrine', outfit: 'impermeable', interests: ['Cuisine', 'Sport', 'Musique'], x: 300, y: 500, joinedAt: 2, direction: 'down', moving: false };
+const me: PlayerState = { id: 'moi', pseudo: 'koki', outfit: 'mariniere', interests: ['Cuisine', 'Voyage', 'Mode'], x: 100, y: 480, joinedAt: 1, direction: 'down', moving: false, atDoor: false, matchId: null };
+const other: PlayerState = { id: 'autre', pseudo: 'Cyrine', outfit: 'impermeable', interests: ['Cuisine', 'Sport', 'Musique'], x: 300, y: 500, joinedAt: 2, direction: 'down', moving: false, atDoor: false, matchId: null };
 
 describe('MultiplayerService', () => {
   let service: MultiplayerService;
@@ -90,5 +90,12 @@ describe('MultiplayerService', () => {
     expect(transport.sent.at(-1)).toEqual({ type: 'bye', id: me.id });
     expect(transport.closed).toBe(true);
     expect(service.connected()).toBe(false);
+  });
+
+  it('should expose its own door and match state', () => {
+    vi.advanceTimersByTime(SEND_INTERVAL_MS);
+    service.sendPosition({ atDoor: true, matchId: 'autre' });
+    expect(service.me()).toMatchObject({ atDoor: true, matchId: 'autre' });
+    expect(states().at(-1)).toMatchObject({ player: { atDoor: true, matchId: 'autre' } });
   });
 });
